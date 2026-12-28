@@ -30,7 +30,7 @@ def overlay(dest):
 
 def run():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port",type=int,default=8765)
+    parser.add_argument("--port",type=int,default=int(os.getenv("SENTRIX_DESKTOP_PORT","8765")))
     parser.add_argument("--no-ai",action="store_true")
     args = parser.parse_args()
     if os.getenv("SENTRIX_MODE","local")!="local":
