@@ -2,11 +2,9 @@
 
 **[Play the 30-second case in your browser →](https://imagica14.github.io/SentriX-AI/)**
 
-Choose **Replay events**, decide what to check next, then download your case brief. This synthetic exercise runs entirely in the browser with scripted feedback. No account, uploads or installation. The full local console is described below.
+Four failed sign-ins, then a success. Did the owner sign in? Choose **Replay events**, decide what to verify and download a brief. This scripted exercise needs no account or installation. [Download an offline copy](https://github.com/imagica14/SentriX-AI/raw/refs/heads/main/docs/SentriX-Walkthrough.html).
 
-**Four failed sign-ins. Then a success. Was it the owner or someone else?** Investigate that question in a browser, follow the evidence and write a decision a teammate can review.
-
-**No Python needed for the short exercise.** [Download the offline walkthrough](https://github.com/imagica14/SentriX-AI/raw/refs/heads/main/docs/SentriX-Walkthrough.html) and open the saved HTML file in a browser. Choose **Replay events**, make a decision and download your case brief. The five events and feedback are scripted. No uploads, analytics, model calls or sign-in. For the interactive console, follow the setup below and keep Terminal open. If your browser doesn’t open automatically, visit http://127.0.0.1:8766/console#welcome on the same computer.
+**Want the interactive dashboard?** [Install it once](#run-the-demo). Then run `python -m scripts.public_demo --open` in the activated environment. Your browser opens when the console is ready.
 
 [Run the demo](#run-the-demo) · [Try a case](#try-a-case) · [File formats](#file-formats) · [Evidence and limits](#evidence-and-limits)
 
@@ -25,10 +23,26 @@ python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r ops/demo-requirements.txt
 python -m scripts.public_smoke
-python -m scripts.public_demo
+python -m scripts.public_demo --open
 ```
 
-On Windows use `py -3.11 -m venv .venv` and `.venv\Scripts\Activate.ps1` for the environment steps. Open [the welcome page](http://127.0.0.1:8766/console#welcome) after startup. Keep the terminal open. Export your work before pressing Ctrl+C, which clears the temporary case database.
+On Windows, run in PowerShell without changing the execution policy.
+
+```powershell
+git clone https://github.com/imagica14/SentriX-AI.git
+cd SentriX-AI
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r ops/demo-requirements.txt
+.\.venv\Scripts\python.exe -m scripts.public_smoke
+.\.venv\Scripts\python.exe -m scripts.public_demo --open
+```
+
+**Keep the terminal open.** Select **Start guided case** in your browser. Export any notes before Ctrl+C clears this temporary database.
+
+- **No browser tab?** Wait for the startup message, then open http://127.0.0.1:8766/console#welcome on that computer. A headless machine may have no desktop browser. Setting `SENTRIX_NO_BROWSER=1` disables automatic opening.
+- **Address already in use?** If your earlier SentriX window is running, use that tab or export your work and stop it with Ctrl+C in its own terminal. Leave unrelated processes alone.
+- **Module missing?** Run the commands inside the cloned folder using the same virtual environment for installation and startup. For later sessions skip cloning and reinstalling, activate the environment and run the last command.
+- **Sharing with friends?** Send https://imagica14.github.io/SentriX-AI/ for the short case. A 127.0.0.1 link works only on the computer running the console.
 
 ## Try a case
 

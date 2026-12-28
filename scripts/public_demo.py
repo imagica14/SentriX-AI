@@ -23,7 +23,11 @@ def build(folder):
 
 
 if __name__ == "__main__":
+    import argparse
     from scripts.demo_start import start
+    parser = argparse.ArgumentParser(description="Start a temporary synthetic SentriX console.")
+    parser.add_argument("--open", action="store_true", help="Open the dashboard even when output is redirected")
+    args = parser.parse_args()
     with TemporaryDirectory(prefix="sentrix-public-") as folder:
         print("Synthetic demo only · http://127.0.0.1:8766/console")
-        start(build(folder),8766)
+        start(build(folder), 8766, browser=args.open)
