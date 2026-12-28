@@ -1,0 +1,67 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Raw datasets - keep locally, never commit
+datasets/raw/
+
+# Logs
+
+# VS Code
+.vscode/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Virtual environments
+.venv/
+**/.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Large/raw datasets
+datasets/raw/
+
+# Runtime files
+logs/
+backend/data/*.db
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+
+/.sentrix-onnx/
+
+# Private runtime inputs and release outputs
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.joblib
+*.pkl
+*.onnx
+*.npz
+*.sqlite*
+*.db-*
+/datasets/sample/
+/results/**/predictions.csv
+/results/raw_manifest.json

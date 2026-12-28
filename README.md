@@ -1,109 +1,88 @@
-<div align="center">
+# SentriX-AI
 
-# SENTRIX / AI
+**Four failed sign-ins. Then a success. Was it the owner or someone else?** Investigate that question in a browser, follow the evidence and write a decision a teammate can review.
 
-### From suspicious activity to an understandable security incident.
+[Run the demo](#run-the-demo) · [Try a case](#try-a-case) · [File formats](#file-formats) · [Evidence and limits](#evidence-and-limits)
 
-**Intelligent threat detection · Evidence-led investigation · Explainable ML · Analyst workflow**
+![The guided welcome screen](docs/screenshots/academy/welcome.png)
 
-[What it does](#what-it-does) · [How it works](#how-it-works) · [Try the demo](#try-the-demo) · [Evaluation](#evaluation) · [Roadmap](#roadmap)
+## Run the demo
 
-</div>
+The public replay runs on your computer with temporary synthetic data. You can try the timeline, graph, log import, case questions, reviews and PDF or JSON exports without a cloud account, API key, private weights or login. The screenshots show the local ONNX installation. The public build labels its classifier as disabled.
 
-> **Development preview:** SentriX-AI is an actively developed defensive security operations (SOC) capstone. This public repository is being prepared for a reviewed source release. The local application is working; the complete source, setup instructions, screenshots and model manifests will follow. Cloud staging and independent production validation are not yet complete.
+Use Python 3.11 in a new environment. From a macOS or Linux terminal run
 
-## What it does
-
-Security alerts can be overwhelming. SentriX-AI turns network traffic and security logs into a structured investigation: what happened, what evidence supports it, how certain we are, and what a human analyst should check next.
-
-| Capability | What it means in everyday language |
-|---|---|
-| **Intelligent detection** | Learns patterns in network traffic and flags activity that may be malicious. |
-| **Incident correlation** | Groups related events so the analyst sees a story instead of disconnected alerts. |
-| **Event replay & evidence** | Reconstructs the order of observed events and lets the analyst explore linked records. |
-| **Explainability & uncertainty** | Shows what influenced a prediction, distinguishes confidence from risk, and makes uncertainty visible. |
-| **Model health** | Compares model performance and looks for changes in incoming traffic or prediction behavior. |
-| **Analyst review & reporting** | Records human review decisions and creates evidence-backed incident reports. |
-| **Security copilot** | Provides contextual, cited offline evidence summaries; local generative inference is under evaluation. |
-
-## How it works
-
-```text
- NETWORK FLOWS + SECURITY LOGS
-              │
-              ▼
-    01  VALIDATE & NORMALIZE
-              │
-              ▼
-    02  ML THREAT DETECTION ──► MODEL HEALTH
-              │                      │
-              ▼                      │
-    03  CORRELATE EVENTS             │
-              │                      │
-              ▼                      │
-    04  EVIDENCE & RISK              │
-              │                      │
-              ▼                      ▼
-    05  HUMAN INVESTIGATION & REVIEW
-              │
-              ▼
-          INCIDENT REPORT
-```
-
-The detection architecture evaluates tree-based classifiers and a hierarchical pipeline with specialist models. Sequence and anomaly models are benchmarked separately. An alert is a hypothesis, not proof of an attack; human review remains part of the workflow.
-
-## Try the demo
-
-The current local development version includes synthetic educational cases. In the existing project checkout on macOS:
-
-```bash
+```sh
+git clone https://github.com/imagica14/SentriX-AI.git
 cd SentriX-AI
-./Start\ SentriX\ ONNX.command
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r ops/demo-requirements.txt
+python -m scripts.public_smoke
+python -m scripts.public_demo
 ```
 
-Open **http://127.0.0.1:8765/console**, choose the guided case, and follow the investigation from detection to report. Local synthetic replay does not require a login. This launcher requires the installed local environment and reviewed model artifacts; it is not available from this README-only preview yet.
+On Windows use `py -3.11 -m venv .venv` and `.venv\Scripts\Activate.ps1` for the environment steps. Open [the welcome page](http://127.0.0.1:8766/console#welcome) after startup. Keep the terminal open. Export your work before pressing Ctrl+C, which clears the temporary case database.
 
-The private staging configuration requires authenticated access and role-based permissions. No public staging login, default password or production endpoint is provided.
+## Try a case
 
-### A first investigation
+1. **Start guided case** opens synthetic case 3. Move the timeline slider or press Replay timeline. Select a graph node to see its event reference. A shared host is a clue, not a verified identity.
+2. **Evidence & ATT&CK** connects observations to possible behavior. Four failures followed by a success could indicate a forgotten password. A technique mapping alone cannot prove an intrusion.
+3. **Copilot** works on the selected case. Ask “Could this be a mistake?” or “What should I check next?” Compare the answer with the evidence IDs and the unknowns. If nothing is linked, collect evidence first. The public build uses labeled deterministic summaries.
+4. **Incidents** lets you record an observation, alternative explanation or follow-up in Analyst notebook. Use a false-positive decision only after checking the evidence. This records a review without retraining the detector.
+5. **Reports** gives you a short PDF or detailed JSON history. Keep exports private. **Overview** shows saved cases. **Model health** explains historical tests and any available batch trends. A change in the predicted mix does not establish an attack.
+6. Open **Help Academy** from the sidebar or the mobile menu. Search for a format or an error. Expand Instructions and example, then download a synthetic sample.
 
-1. Open a synthetic case or import compatible security data.
-2. Read the alert summary: what was detected and why it needs attention.
-3. Replay the timeline and inspect the linked evidence.
-4. Compare confidence, risk and alternative explanations. Record a review decision.
-5. Export an incident report with the evidence and unresolved questions.
+[Mobile](docs/screenshots/academy/mobile.png) · [Overview](docs/screenshots/academy/home.png) · [Copilot](docs/screenshots/academy/copilot.png) · [Reports](docs/screenshots/academy/reports.png)
 
-## Evaluation
+![Investigation workspace](docs/screenshots/academy/evidence.png)
 
-The local engineering checkpoint includes **66 passing automated tests** and desktop/mobile workflow checks. These describe verified local software tests, not detection accuracy.
+## File formats
 
-A corrected CICIDS2017 research dataset with approximately **2.1 million flows** was validated for sequence experiments. The LSTM did not outperform simpler temporal baselines on the evaluated holdout and remains offline. A converted ONNX inference candidate matched classifications on **2,962 recorded retest rows**; the isolated candidate dependency scan found no reported vulnerabilities at that checkpoint.
+Start with a synthetic example from [Help Academy](http://127.0.0.1:8766/console#help). Select an incident, open **Ingest & replay → Link evidence**, choose the matching format and press **Inspect events**. Check the normalized fields and select **Save and link selected event** only for the record you intend to store. Reopen the timeline to inspect the change. Use UTC and year 2026 for the sample Linux log. Ambiguous timestamps may be excluded from ordering.
 
-Independent incident ground truth, broader cross-dataset generalization, model explanation validation and a Linux image scan remain open. Results will be published with methodology, splits, metrics and known limitations rather than a single headline accuracy claim.
+Use UTF-8, at most 2,000,000 bytes and up to 500 normalized events. Text preview accepts at most 1,000 newline characters. Only submit authorized, redacted records.
 
-## Technology
+| Format | Example contract |
+|---|---|
+| SecurityEvent JSON | Array of objects with `event_id`, `source_type`, `log_source`. Include an ISO timestamp with offset for ordering. See [schema](backend/schemas/security_event.py). |
+| Linux auth | `Jan 10 09:00:00 lab sshd[42]: Failed password for demo from 192.0.2.17 port 2200 ssh2` |
+| Windows text | Pipe-separated timestamp, hostname, event ID, username, source IP, message. Export text first. Binary EVTX is unsupported. |
+| Firewall | Pipe-separated timestamp, hostname, action, protocol, source IP, source port, destination IP, destination port, message. |
+| Network CSV | `Timestamp,Source IP,Destination IP,Source Port,Destination Port,Protocol` for contextual records. |
+| Zeek | Tab-separated `#fields` header and data with ts, uid, id.orig_h, id.orig_p, id.resp_h, id.resp_p. HTTP adds method, host and status_code. DNS uses query and rcode_name. Connections use proto, service, duration, orig_bytes, resp_bytes and conn_state. |
 
-Python · FastAPI · scikit-learn · XGBoost · LightGBM (research baseline) · ONNX Runtime (isolated release candidate) · HTML/CSS/JavaScript · SQLite · Docker (staging planned)
+**Classifier input is a separate path.** Download the [exact synthetic flow template](http://127.0.0.1:8766/console/flow-template.csv) from the running app. In the private installation, choose **Ingest & replay → Choose flow CSV**. Use the template's 78 headers with numeric values and one conversation per row. The example tests the format and has no true attack label. HTTP logs cannot replace these measurements.
 
-## Roadmap
+The private classifier accepts UTF-8 .csv files with unique nonempty column names, at most 2,000 rows and 256 columns. Keep the complete request below 8 MiB. Every row needs a finite value in a recognized column. Missing features become zero. Invalid values use the batch median then zero. Extra columns and Timestamp are excluded from numeric prediction. Incomplete data can make the result misleading. See the [validator](backend/routers/prediction.py) and [preprocessing](ai_engine/preprocessing/preprocess.py).
 
-- [x] Hierarchical model audit and comparison
-- [x] Incident correlation, evidence timeline, analyst feedback and reports
-- [x] Local ONNX inference candidate and model integrity checks
-- [x] Initial guided UI and desktop/mobile verification
-- [ ] Refined multi-page product experience, Help Academy and local generative copilot
-- [ ] Independent incident and sequence validation
-- [ ] Private cloud build, vulnerability scanning, monitoring and deployment
-- [ ] Sanitized, reproducible public source release and screenshots
+A **family** is a broad category. A **prediction** names a more specific possibility. **Confidence** measures the model's preference. **Risk** is a review priority based on evidence and policy. **Unknown** means the observation cannot resolve the question. Check raw evidence before acting.
 
-## Responsible use
+## Architecture
 
-SentriX-AI is designed for authorized defensive monitoring and research only. Testing uses synthetic or permitted datasets and controlled environments. The project does not autonomously attack systems, and a prediction must not be treated as proof of compromise. Raw security logs, private datasets, credentials and restricted model artifacts are excluded from public releases.
+```mermaid
+flowchart TD
+  A[Authorized flow CSV] --> B[Private classifier and specialists]
+  B --> C[Incident]
+  D[Log preview] --> E[Selected normalized event]
+  E --> F[Evidence timeline and graph]
+  C --> F
+  G[Synthetic replay] --> C
+  F --> H[Case questions and uncertainty]
+  H --> I[Analyst review]
+  I --> J[PDF or JSON report]
+```
 
----
+## Evidence and limits
 
-<div align="center">
+- The native and ONNX profiles matched 13 decision fields on 2,962 retest flows. Family macro F1 was 0.94616 and attack macro F1 was 0.84471. Binary review counted 67 false positives among 499 benign flows and 91 misses among 2,463 attack flows. Training overlap is unknown. These results measure compatibility on a retest, with no independent generalization claim.
+- [Controlled experiments](ai_engine/evaluation/controlled.py) include offline RF, XGBoost, LightGBM and anomaly evaluation. The sequence experiment did not establish an advantage over simpler baselines. Event order does not supply independent incident truth.
+- The private Apple Silicon launcher can use a verified Qwen 2.5 1.5B model through loopback llama.cpp. The model chooses a vetted explanation and generates a verification question. Evidence IDs and uncertainty are supplied by the server. Four synthetic questions took 0.68–0.75 seconds each after loading on one Mac. These checks are small and do not prove general reliability. No logs or model weights are distributed. See [runtime](backend/local_copilot.py) and [synthetic test](scripts/copilot_smoke.py).
+- [Model health](docs/screenshots/academy/models.png) displays separate experiments. Different test splits are not directly comparable. Independent incident labels, explanation stability and Linux release validation remain open.
 
-**Detect intelligently. Investigate clearly. Decide with evidence.**
+## Troubleshooting and access
 
-</div>
+- If the browser cannot connect, check that the terminal is still running and that port 8766 is available. Refresh the page after restarting.
+- The public replay cannot score new flows. Use its log samples and case workflow instead. The research and private staging scripts require additional authorized inputs and are excluded from the public smoke test.
+- Private staging requires assigned accounts. Viewers read reports, analysts can ask questions and change cases, and administrators can inspect metrics. A 401 response requires authentication. For 403 check role and origin. For 413 split the file. For 422 check field names, encoding, format and numeric values.
+- Never expose the demo listener publicly. Use synthetic or authorized defensive data only. No automatic remediation is performed. No redistribution license has been selected for this source. Third-party packages retain their own licenses.

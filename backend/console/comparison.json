@@ -1,0 +1,176 @@
+{
+  "serving": "Hierarchical classifier",
+  "fallback": "Analyst review on uncertain routing",
+  "experiments": {
+    "20261227T180618Z": {
+      "validation_choice": "xgb",
+      "rows": {
+        "rf": {
+          "validation_f1": 0.8800122338221401,
+          "test_f1": 0.808377997663712,
+          "family_f1": 0.8774975520511235,
+          "validation_rare_recall": 0.7916666666666666,
+          "latency_ms": 0.006880160582952491,
+          "size_bytes": 3289538,
+          "confidence_mae": 0.15760166358595193
+        },
+        "xgb": {
+          "validation_f1": 0.8827133583582495,
+          "test_f1": 0.8041841620992501,
+          "family_f1": 0.8818832735257928,
+          "validation_rare_recall": 0.7916666666666666,
+          "latency_ms": 0.004448012970456795,
+          "size_bytes": 726743,
+          "confidence_mae": 0.13829821348190308
+        },
+        "lgbm": {
+          "validation_f1": 0.8793348450491307,
+          "test_f1": 0.8823453825974834,
+          "family_f1": 0.8888775510204082,
+          "validation_rare_recall": 0.7916666666666666,
+          "latency_ms": 0.0291881556045987,
+          "size_bytes": 2304641,
+          "confidence_mae": 0.13044319331941892
+        }
+      },
+      "labels": 9,
+      "test_rows": 541,
+      "diagnostics": {
+        "hierarchy": 0.8660428385045404,
+        "final_xgboost": 0.8334800538014975,
+        "final_xgboost_improved": 0.879439284134599
+      },
+      "anomaly": {
+        "iforest": {
+          "threshold": 0.5613054963859183,
+          "fpr": 0.0,
+          "recall": 0.02262443438914027
+        },
+        "autoencoder": {
+          "threshold": 0.4243536591529846,
+          "fpr": 0.04040404040404041,
+          "recall": 0.15610859728506787
+        }
+      },
+      "promotion_blockers": [
+        "Unknown capture-day generalization",
+        "No approved production calibration",
+        "Incomplete label coverage",
+        "Very low validation support"
+      ]
+    },
+    "20261227T182607Z": {
+      "validation_choice": "xgb",
+      "rows": {
+        "rf": {
+          "validation_f1": 0.9193990505764311,
+          "test_f1": 0.9223102318093477,
+          "family_f1": 0.9061637075232514,
+          "validation_rare_recall": 0.8532608695652174,
+          "latency_ms": 0.003745256421657709,
+          "size_bytes": 8813214,
+          "confidence_mae": 0.09105769230769231
+        },
+        "xgb": {
+          "validation_f1": 0.9429931021074125,
+          "test_f1": 0.9422380389995406,
+          "family_f1": 0.9124656530734129,
+          "validation_rare_recall": 1.0,
+          "latency_ms": 0.003569465584288805,
+          "size_bytes": 1003780,
+          "confidence_mae": 0.07562277466058731
+        },
+        "lgbm": {
+          "validation_f1": 0.9404376680383405,
+          "test_f1": 0.9409127799863097,
+          "family_f1": 0.9052623491226112,
+          "validation_rare_recall": 0.9891304347826086,
+          "latency_ms": 0.02655241483201583,
+          "size_bytes": 3085565,
+          "confidence_mae": 0.0711748801132743
+        }
+      },
+      "labels": 11,
+      "test_rows": 1950,
+      "diagnostics": {
+        "hierarchy": 0.9548320897190238,
+        "final_xgboost": 0.7632793822008541,
+        "final_xgboost_improved": 0.9352076918455552
+      },
+      "anomaly": {
+        "iforest": {
+          "threshold": 0.5588744072816875,
+          "fpr": 0.07264957264957266,
+          "recall": 0.11072261072261072
+        },
+        "autoencoder": {
+          "threshold": 0.26762133836746216,
+          "fpr": 0.08547008547008547,
+          "recall": 0.3560606060606061
+        }
+      },
+      "promotion_blockers": [
+        "Unknown capture-day generalization",
+        "No approved production calibration",
+        "Incomplete label coverage"
+      ]
+    },
+    "20261227T182718Z": {
+      "validation_choice": "rf",
+      "rows": {
+        "rf": {
+          "validation_f1": 0.9246302023977502,
+          "test_f1": 0.9280478792099659,
+          "family_f1": 0.905469178833379,
+          "validation_rare_recall": 0.9021739130434782,
+          "latency_ms": 0.003956347562636185,
+          "size_bytes": 9203585,
+          "confidence_mae": 0.09048564838544336
+        },
+        "xgb": {
+          "validation_f1": 0.8635907726526538,
+          "test_f1": 0.8660452213437999,
+          "family_f1": 0.9150417405789949,
+          "validation_rare_recall": 0.6666666666666666,
+          "latency_ms": 0.003781073823617031,
+          "size_bytes": 1058622,
+          "confidence_mae": 0.0749707967042923
+        },
+        "lgbm": {
+          "validation_f1": 0.24187215057028497,
+          "test_f1": 0.24468772122864857,
+          "family_f1": 0.43998352077611474,
+          "validation_rare_recall": 0.0,
+          "latency_ms": 0.018913612468526155,
+          "size_bytes": 2062208,
+          "confidence_mae": 0.6514607893388006
+        }
+      },
+      "labels": 12,
+      "test_rows": 1951,
+      "diagnostics": {
+        "hierarchy": 0.9585960822424385,
+        "final_xgboost": 0.783006100350783,
+        "final_xgboost_improved": 0.9406070508584256
+      },
+      "anomaly": {
+        "iforest": {
+          "threshold": 0.5588744072816875,
+          "fpr": 0.07264957264957266,
+          "recall": 0.110658124635993
+        },
+        "autoencoder": {
+          "threshold": 0.26762133836746216,
+          "fpr": 0.08547008547008547,
+          "recall": 0.35585323238206173
+        }
+      },
+      "promotion_blockers": [
+        "Unknown capture-day generalization",
+        "No approved production calibration",
+        "Incomplete label coverage",
+        "Very low validation support"
+      ]
+    }
+  }
+}
