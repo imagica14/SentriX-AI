@@ -29,7 +29,8 @@ jobs:
           else:
               raise AssertionError("Empty model inventory accepted")
           PY
-          docker run --rm --network none sentrix-runtime apk info -v | sort
+          docker run --rm --network none sentrix-runtime apk info -v | LC_ALL=C sort > "$RUNNER_TEMP/installed"
+          diff -u ops/wolfi-packages.txt "$RUNNER_TEMP/installed"
       - name: Scan every severity and fail on findings
         working-directory: ${{ runner.temp }}
         run: |
@@ -38,4 +39,5 @@ jobs:
           tar -xzf scanner.tar.gz trivy
           ./trivy image --scanners vuln,secret --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --exit-code 1 --format json -o report.json sentrix-runtime || status=$?
           jq -r '.Results[] | [.Target, (.Secrets|length), (.Vulnerabilities|length)], (.Vulnerabilities[]? | [.Severity,.PkgName,.InstalledVersion,.VulnerabilityID,.FixedVersion]) | @tsv' report.json
+          jq -e '(.Metadata.OS.Family == "wolfi") and any(.Results[]; .Class == "os-pkgs") and any(.Results[]; .Target == "Python")' report.json
           exit "${status:-0}"

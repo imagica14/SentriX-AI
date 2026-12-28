@@ -1,0 +1,17 @@
+name: Public browser review
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify anonymous lab, local generation and report
+        working-directory: checks
+        run: |
+          npm ci --ignore-scripts --no-fund
+          node reviewer.mjs
