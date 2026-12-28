@@ -65,3 +65,11 @@ backend/data/*.db
 /datasets/sample/
 /results/**/predictions.csv
 /results/raw_manifest.json
+
+# Local desktop assets
+*.gguf
+*.ubj
+/SentriX-detector/
+**/final_stage*_encoder.json
+**/final_stage*_feature_columns.json
+**/final_stage*_specialist.json

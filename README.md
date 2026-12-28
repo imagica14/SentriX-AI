@@ -1,16 +1,30 @@
 # SentriX-AI
 
+## [Install the full dashboard on your Mac](docs/desktop.md)
+
+Use the same dashboard, 78-feature network detector, incident workspace, Help Academy, local Qwen Copilot and reports. **An authorized detector pack is required.** The public Git clone alone cannot run the original trained models. Their release is pending provenance confirmation. If you already have the pack, put the extracted folder in Downloads as SentriX-detector and follow the [prerequisites](docs/desktop.md#first-run-on-an-apple-silicon-mac).
+
+```sh
+git clone https://github.com/imagica14/SentriX-AI.git
+cd SentriX-AI
+python3.11 run_desktop.py --models "$HOME/Downloads/SentriX-detector"
+```
+
+The first run downloads local AI and opens [the dashboard](http://127.0.0.1:8765/console#welcome) after startup. Next time run `python3.11 run_desktop.py` from the same folder. [Step-by-step walkthrough, model card and fixes](docs/desktop.md).
+
+## Separate teaching exercises
+
 **[Try the browser ML + AI lab →](https://imagica14.github.io/SentriX-AI/lab/)**
 
 Choose a synthetic case, run the sign-in classifier, ask a guided question and download a cited report. No installation or account. Optional AI downloads about 155 MB and runs locally. The lab uses its own teaching model and constrained language generation. Private flow detection and open-ended investigation are outside this page.
 
-[Architecture](docs/architecture.md) · [Teacher guide, test evidence and roadmap](docs/release-review.md) · [Full local dashboard setup](#run-the-demo)
+[Architecture](docs/architecture.md) · [Teacher guide, test evidence and roadmap](docs/release-review.md) · [Full local dashboard setup](docs/desktop.md)
 
 **[Play the 30-second case in your browser →](https://imagica14.github.io/SentriX-AI/)**
 
 Four failed sign-ins, then a success. Did the owner sign in? Choose **Replay events**, decide what to verify and download a brief. This scripted exercise needs no account or installation. [Download an offline copy](https://github.com/imagica14/SentriX-AI/raw/refs/heads/main/docs/SentriX-Walkthrough.html).
 
-**Want the interactive dashboard?** [Install it once](#run-the-demo). Then run `python -m scripts.public_demo --open` in the activated environment. Your browser opens when the console is ready.
+**Want the replay without detector weights?** [Install it once](#run-the-demo). Then run `python -m scripts.public_demo --open` in the activated environment. Your browser opens when the console is ready.
 
 [Run the demo](#run-the-demo) · [Try a case](#try-a-case) · [File formats](#file-formats) · [Evidence and limits](#evidence-and-limits)
 
