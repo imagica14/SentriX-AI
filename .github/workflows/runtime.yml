@@ -1,0 +1,27 @@
+name: Runtime security
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build dependencies only
+        run: |
+          mkdir -p "$RUNNER_TEMP/context/ops"
+          cp ops/onnx-linux.lock "$RUNNER_TEMP/context/ops/"
+          docker build --pull -t sentrix-runtime -f ops/Dockerfile.runtime "$RUNNER_TEMP/context"
+          docker run --rm --network none --read-only sentrix-runtime python -c "import os,sqlite3,onnxruntime,xgboost; assert os.getuid()==10001; assert sqlite3.connect(':memory:').execute('SELECT 1').fetchone()==(1,)"
+      - name: Scan every severity and fail on findings
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --retry 2 -o scanner.tar.gz https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  scanner.tar.gz' | sha256sum -c -
+          tar -xzf scanner.tar.gz trivy
+          ./trivy image --scanners vuln,secret --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --exit-code 1 --format json -o report.json sentrix-runtime || status=$?
+          jq -r '.Results[] | [.Target, (.Secrets|length), (.Vulnerabilities|length)], (.Vulnerabilities[]? | [.Severity,.PkgName,.InstalledVersion,.VulnerabilityID,.FixedVersion]) | @tsv' report.json
+          exit "${status:-0}"

@@ -1,0 +1,21 @@
+FROM python:3.11-slim-trixie AS wheels
+COPY ops/onnx-linux.lock /lock
+RUN test "$(uname -m)" = x86_64 && python -m venv --without-pip /opt/runtime \
+ && sed -E '/^(pip|setuptools)==/d' /lock > /runtime.lock \
+ && grep -E "^(pip|setuptools)==" /lock > /tools.lock \
+ && python -m pip install --no-cache-dir --require-hashes --only-binary=:all: --force-reinstall --no-deps -r /tools.lock \
+ && python -m pip --python /opt/runtime install --no-cache-dir --require-hashes --only-binary=:all: -r /runtime.lock \
+ && python -m pip --python /opt/runtime check
+
+FROM python:3.11-slim-trixie AS runtime
+ENV PATH=/opt/runtime/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends libgomp1 \
+ && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libsqlite3-0)" ge 3.42.0-1 \
+ && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' zlib1g)" ge 1:1.3.dfsg-2 \
+ && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin sentrix \
+ && /usr/local/bin/python -m pip uninstall -y setuptools wheel pip \
+ && /usr/local/bin/python -c "import shutil,ensurepip,pathlib; shutil.rmtree(pathlib.Path(ensurepip.__file__).parent)" \
+ && apt-get clean
+COPY --from=wheels /opt/runtime /opt/runtime
+RUN python -c "import sqlite3,zlib,onnxruntime,xgboost,sklearn,pandas,fastapi,uvicorn; from importlib.util import find_spec; assert not any(map(find_spec,['pip','setuptools','lightgbm','ensurepip'])); print(sqlite3.sqlite_version,zlib.ZLIB_RUNTIME_VERSION)"
+USER 10001:10001
