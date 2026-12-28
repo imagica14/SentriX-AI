@@ -1,0 +1,9 @@
+SentriX sign-in lab. Original project code remains under its authors’ rights.
+No general redistribution license is granted for the project.
+The logistic regression is trained on original simulated retry counts, intervals and device totals.
+SmolLM2-135M-Instruct by Hugging Face TB, Apache-2.0, downloaded directly on request.
+https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac
+Official ONNX quantized file, unchanged. No model weights in this site.
+ONNX Runtime Web 1.31.1 by Microsoft, MIT. See lib/ort-LICENSE and lib/ort-ThirdPartyNotices.txt.
+Hugging Face tokenizers 0.3.0, Apache-2.0. See lib/tokenizer-LICENSE.txt.
+The published vendor files are unmodified npm distribution files.

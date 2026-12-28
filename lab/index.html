@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><title>SentriX · Sign-in lab</title><link rel="stylesheet" href="lab.css"><script type="module" src="lab.mjs"></script></head>
+<body><header><a href="../">◀ SentriX</a><span>REVIEW LAB &nbsp; / &nbsp; SYNTHETIC</span></header>
+<main><small>01 &nbsp; / &nbsp; INVESTIGATE</small><h1>Who signed in?</h1>
+<p>Explore a sign-in pattern. A model estimates how closely it resembles automated retries. It cannot tell you who was at the keyboard.</p>
+<div class="grid"><section><label for="case">Select a sample</label>
+<select id="case"><option>Five attempts · mixed signals</option><option>Slow retry · familiar device count</option><option>Fast burst · several devices</option></select>
+<dl><dt>E1 · Failed attempts before success</dt><dd id="fail"></dd><dt>E2 · Median gap</dt><dd id="gap"></dd><dt>E3 · Devices seen</dt><dd id="devices"></dd></dl>
+<button id="run">Run classifier →</button></section>
+<section aria-live="polite"><small>M1 &nbsp; / &nbsp; AUTOMATION SCORE</small><h2 id="score">Ready</h2><meter id="bar" min="0" max="100" value="0" aria-label="Automation score"></meter><p id="why">Run the classifier to see which observations influenced the result.</p>
+<details><summary>How this model works</summary><p>Logistic regression trained on 4,000 generated examples. On 1,000 additional examples from the same simulator, it made 70 false alarms and missed 66 automated cases. The score describes simulated patterns only. This is a separate teaching model. The private 78-feature detector and real logs stay offline.</p></details></section></div>
+<section id="copilot" hidden><small>02 &nbsp; / &nbsp; LOCAL AI</small><h2>Ask about this case</h2>
+<p>Optional. Start a download per tab from Hugging Face (about 155 MB including the browser engine). The provider receives a standard asset request. Your selection and score stay in this tab. Use a desktop browser with ample memory.</p>
+<label for="topic">Question</label><select id="topic"><option>What happened?</option><option>What influenced the score?</option><option>What should I verify next?</option></select>
+<button id="ask">Load AI and answer</button> <button id="stop" hidden>Cancel</button>
+<p id="answer" role="status"></p><p id="proof"></p>
+<details><summary>Why are questions limited?</summary><p>SmolLM2 135M Instruct runs in this browser. A grammar limits each token to verified case facts, cautious wording and citations. The model chooses phrasing within those constraints. This exercise does not support open-ended chat or independent incident investigation.</p></details>
+<h3>03 &nbsp; / &nbsp; Save your findings</h3><button id="save">Download case report</button></section>
+<footer><a href="notices.txt">Models and licenses</a> · <a href="https://github.com/imagica14/SentriX-AI">Project and setup ↗</a></footer></main></body></html>
