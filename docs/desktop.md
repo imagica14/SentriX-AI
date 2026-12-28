@@ -1,17 +1,17 @@
 # Install the full SentriX dashboard
 
-**You need the authorized data-only detector folder first.** It contains 12 files listed in [the checksum manifest](../ops/desktop-hashes.json). The Git repository contains the launcher, dashboard and source. The original checkpoint provenance is awaiting confirmation, so the trained detector is held separately. No download link or replacement classifier is supplied here. The optional browser lab and public replay use different capabilities.
+The [desktop release](https://github.com/imagica14/SentriX-AI/releases/tag/desktop-2026.12.28) includes the original converted detector. The installer downloads it automatically and verifies the ZIP and [all 12 file hashes](../ops/desktop-hashes.json). The optional public replay and browser exercises are separate.
 
 ## First run on an Apple Silicon Mac
 
 1. Confirm you have an M-series Mac with at least 4 GiB of available memory and 5 GB free disk. Install [Python 3.11](https://www.python.org/downloads/release/python-3119/) or a maintained 3.11 build and [Git](https://git-scm.com/downloads/mac). You also need the OpenMP runtime for XGBoost. If using Homebrew, run `brew install python@3.11 libomp git` for missing prerequisites. Open Terminal and check `python3.11 --version` and `git --version`.
-2. Put the authorized folder directly at `~/Downloads/SentriX-detector`. Check that stage1.onnx is immediately inside it. Never install pickle files from a download.
+2. Check that you have internet access for the first download. No private files, API keys or GitHub account are required.
 3. Open a new Terminal. Paste this block once.
 
 ```sh
 git clone https://github.com/imagica14/SentriX-AI.git
 cd SentriX-AI
-python3.11 run_desktop.py --models "$HOME/Downloads/SentriX-detector"
+python3.11 run_desktop.py
 ```
 
 4. Wait while Python creates a private environment and installs pinned wheels. The launcher checks every detector file and downloads the official [llama.cpp runtime](https://github.com/ggml-org/llama.cpp/releases/tag/b13743) and [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5:1.5b) from their publishers. The model alone is about 986 MB. SHA-256 checks run before use. The Apache-2.0 model license is saved beside the model. No API key or subscription is needed.
@@ -37,7 +37,13 @@ Family and DoS use the original ONNX bytes. DDoS uses exported tree splits and l
 
 On 4,096 generated numeric probes per migrated specialist, maximum absolute probability difference was zero with unchanged class IDs. This checks conversion, not detection quality. Benign and infiltration errors remain material. See the [evaluation limitations](../README.md#evidence-and-limits). Do not use this research application to automate security decisions.
 
-Dataset reference for the project evaluation is CSE and Canadian Institute for Cybersecurity, [A Realistic Cyber Defense Dataset, CSE-CIC-IDS2018](https://registry.opendata.aws/cse-cic-ids2018/). [UNB terms, section 5](https://www.unb.ca/cic/datasets/ids-2018.html). This reference alone does not prove the training chain of every supplied artifact.
+### Attribution and custody
+
+Sujal Chaturvedi (imagica14) confirms he trained the original four models and encoders using only CSE-CIC-IDS2018 and authorized distribution of these converted model files. This is an author declaration. The original training notebook and exact training split were unavailable for independent reconstruction. The data-only release contains no training CSVs or incident logs. No additional license for the application or weights is implied.
+
+- Communications Security Establishment and Canadian Institute for Cybersecurity. [A Realistic Cyber Defense Dataset, CSE-CIC-IDS2018 on AWS](https://registry.opendata.aws/cse-cic-ids2018/). [Dataset documentation and redistribution terms, section 5](https://www.unb.ca/cic/datasets/ids-2018.html).
+- Iman Sharafaldin, Arash Habibi Lashkari and Ali A. Ghorbani. [Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization](https://doi.org/10.5220/0006639801080116), ICISSP 2018, pp. 108–116. Related methodology.
+- Detection archive SHA-256 is `21c56935945c8df32281b852a4c328a6ba3982ba87236d639f29682c17e04b89`. The installer checks this before opening the archive.
 
 ### Local acceptance check
 

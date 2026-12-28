@@ -2,12 +2,12 @@
 
 ## [Install the full dashboard on your Mac](docs/desktop.md)
 
-Use the same dashboard, 78-feature network detector, incident workspace, Help Academy, local Qwen Copilot and reports. **An authorized detector pack is required.** The public Git clone alone cannot run the original trained models. Their release is pending provenance confirmation. If you already have the pack, put the extracted folder in Downloads as SentriX-detector and follow the [prerequisites](docs/desktop.md#first-run-on-an-apple-silicon-mac).
+Use the same dashboard, 78-feature network detector, incident workspace, Help Academy, local Qwen Copilot and reports. The [approved detector release](https://github.com/imagica14/SentriX-AI/releases/tag/desktop-2026.12.28) downloads automatically. On Apple Silicon, install Git, Python 3.11 and libomp first. [Prerequisites and troubleshooting](docs/desktop.md).
 
 ```sh
 git clone https://github.com/imagica14/SentriX-AI.git
 cd SentriX-AI
-python3.11 run_desktop.py --models "$HOME/Downloads/SentriX-detector"
+python3.11 run_desktop.py
 ```
 
 The first run downloads local AI and opens [the dashboard](http://127.0.0.1:8765/console#welcome) after startup. Next time run `python3.11 run_desktop.py` from the same folder. [Step-by-step walkthrough, model card and fixes](docs/desktop.md).

@@ -1,5 +1,9 @@
 """Provision only authenticated data formats. Never fetch or open a pickle."""
 import argparse
+import zipfile
+
+PACK="21c56935945c8df32281b852a4c328a6ba3982ba87236d639f29682c17e04b89"
+URL="https://github.com/imagica14/SentriX-AI/releases/download/desktop-2026.12.28/SentriX-detector.zip"
 import json
 from pathlib import Path
 import shutil
@@ -38,7 +42,17 @@ def install(source, ai):
     ROOT.mkdir(parents=True,exist_ok=True)
     if not target.exists():
         if source is None:
-            raise SystemExit("Supply --models PATH to an authorized SentriX data-only pack. See docs/desktop.md.")
+            download("detector.zip",PACK,URL,2836933)
+            with tempfile.TemporaryDirectory(dir=ROOT.parent) as tmp:
+                folder=Path(tmp)
+                with zipfile.ZipFile(ROOT/"detector.zip") as archive:
+                    if sorted(archive.namelist()) != sorted(hashes):
+                        raise SystemExit("Detector archive inventory mismatch")
+                    for name in hashes:
+                        if archive.getinfo(name).file_size > 10_000_000:
+                            raise SystemExit("Unexpected detector size")
+                        (folder/name).write_bytes(archive.read(name))
+                return install(folder,ai)
         with tempfile.TemporaryDirectory(dir=ROOT.parent) as tmp:
             folder=Path(tmp)/"detector"
             folder.mkdir()
