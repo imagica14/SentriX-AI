@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sUxJWntb4HnGV5fsSpEnPeUAsJUT2sEc9j5e/GlcRpQ='; style-src 'sha256-K03f6D3U3ql5uZmv9/a1yRO6iW5EwdQgHCsVRbeRdHk='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer"><title>SentriX · The fifth sign-in</title><style>*{box-sizing:border-box}body{margin:0;color:#eff5ff;background:radial-gradient(ellipse at 80% 30%,#262153,transparent 55%),#080e1d;font:17px/1.55 system-ui,sans-serif;min-height:100vh}header,main{width:min(1120px,90%);margin:auto}header,.row,header strong,footer{display:flex;align-items:center;gap:14px;justify-content:space-between}header{padding:24px 0;border-bottom:1px solid #31415a}header strong{font-size:24px;gap:0;letter-spacing:-1px}header svg{width:48px;margin-right:6px}span,small,a{color:#68efe0}small{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.11em}header small{margin-right:auto}button{border-radius:13px;border:1px solid #425476;background:#152542;color:inherit;cursor:pointer;font:600 15px/1.4 system-ui,sans-serif;font-family:inherit;font-size:15px;font-weight:600;padding:14px 18px;transition:transform .2s,background .2s}button:hover{transform:translateY(-3px);background:#30486b}:focus-visible{outline:3px solid #68efe0;outline-offset:4px}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:6%;padding:8% 0}h1{font-size:clamp(58px,7vw,102px);line-height:.97;letter-spacing:-.07em;margin:24px 0}em{color:#ffb484;font-style:normal}p{color:#c2d1e8;max-width:46ch}section{background:linear-gradient(140deg,#172748,#10192f);border:1px solid #394c70;padding:clamp(16px,3vw,36px);border-radius:26px;box-shadow:0 25px 60px #02051966}h2{font-size:clamp(21px,2.2vw,30px);letter-spacing:-.04em;margin:6px 0 12px}.primary,.primary:hover{background:#ffb484;color:#111c30;border:0}#track,.choices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:26px 0}#track button{padding:12px 0;background:#0e1930}#track button:before{content:"";display:block;width:14px;height:14px;border-radius:50%;margin:0 auto 10px;background:#48566b}#track .seen:before{background:#ff8698;animation:pulse .5s ease-out}#track .seen:last-child:before{background:#68efe0}button[aria-pressed=true]{border-color:#68efe0;box-shadow:0 0 0 1px #68efe0}input{width:100%;accent-color:#68efe0;margin:20px 0 32px}#event{min-height:80px;white-space:pre-line;font:15px/1.8 ui-monospace,monospace}.choices{grid-template-columns:repeat(3,1fr)}#result p{max-width:75ch}footer{margin:54px 0 0;border-top:1px solid #31415a;padding:22px 0;font-size:14px}footer p{max-width:75ch}
+@keyframes pulse{from{transform:scale(.35);box-shadow:0 0 18px #fff}to{transform:none}}@media(max-width:780px){.hero{display:block}.hero section{margin:30px 0}header small{display:none}.choices{grid-template-columns:1fr}footer{display:block}.row{flex-wrap:wrap}button{padding:12px}#event{font-size:13px}}@media(prefers-reduced-motion:reduce){*,:before{animation:none!important;transition:none!important}}
+</style></head>
+<body><header><strong><svg viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke-width="6"><path stroke="#58f3eb" d="M50 14H25L13 27 39 37 28 50H13"/><path stroke="#ba9aff" d="M52 20 39 32 52 46M25 18 34 27M25 42 32 35"/><circle cx="39" cy="32" r="5" fill="white"/></svg>Sentri<span>X</span></strong><small>SYNTHETIC CASE</small><button id="reset">Start over</button></header>
+<main><div class="hero"><div><small>FIELD EXERCISE &nbsp; / &nbsp; 01</small>
+<h1>The fifth<br><em>sign-in.</em></h1><p>Four attempts failed. One worked. Is it a break-in or a forgotten password? Take the analyst’s seat and decide what to check.</p></div>
+<section aria-label="Evidence replay"><div class="row"><h2>Access history</h2><small id="count"></small></div>
+<div id="track" aria-label="Select a sign-in"></div><div id="event" aria-live="polite"></div><input id="scrub" type="range" min="1" max="5" value="1" aria-label="Inspect event">
+<div class="row"><button id="play" class="primary">Replay events →</button><button id="skip">Show all five</button></div></section></div>
+<div id="review" hidden><small>YOUR DECISION &nbsp; / &nbsp; 02</small><h2 tabindex="-1" id="heading">What would you do next?</h2><div class="choices"><button>Declare a breach</button><button>Verify with the owner</button><button>Close as harmless</button></div>
+<section id="result" hidden aria-live="polite"><h2 id="verdict"></h2><p id="reason"></p><p><b>Evidence E1–E5</b> · Same demo account and gateway. We don’t know who was at the keyboard.</p>
+<button id="save">Download case brief</button></section></div>
+<footer><p>Illustrative replay only. This page runs in your browser with fixed sample events and scripted feedback. It does not run the classifier or AI, accept uploads or send your decisions anywhere.</p><a href="https://github.com/imagica14/SentriX-AI#run-the-demo" rel="noopener noreferrer" target="_blank">Try the full local replay ↗</a></footer></main><script>"use strict";
+const el=id=>document.getElementById(id);
+const choices=[...document.querySelectorAll(".choices button")];
+const responses=[
+ ["A breach is still a hypothesis.","Four failures followed by success deserve attention. Those observations alone cannot identify the person who signed in. Verify with the owner through a trusted channel."],
+ ["Good call. Check who signed in.","Ask the account owner whether they recognize the time and device. Compare their answer with independent sign-in records before escalating or closing."],
+ ["What if the fifth attempt wasn’t theirs?","A typo is plausible. An unauthorized sign-in is also possible. Verify the time and device with the owner before closing."]];
+let position=1,timer=null;
+function stop(){clearInterval(timer);timer=null;el("play").textContent=position===5?"Replay again":"Replay events →"}
+function show(n){
+ position=n;el("scrub").value=n;el("count").textContent=n+" / 5";
+ [...el("track").children].forEach((b,i)=>{b.classList.toggle("seen",i<n);b.setAttribute("aria-pressed",String(i+1===n))});
+ el("event").textContent="E"+n+"   ·   09:0"+(n-1)+" UTC   /   "+(n===5?"Success":"Failed")+"\nDemo operator   →   Lab gateway";
+ el("review").hidden=n!==5;
+ if(n===5)stop();
+ else{
+   if(!timer)el("play").textContent="Replay events →";
+   el("result").hidden=true;
+   choices.forEach(b=>b.removeAttribute("aria-pressed"));
+ }
+}
+for(let n=1;n<=5;n++){const b=document.createElement("button");b.textContent="E"+n;b.onclick=()=>{stop();show(n)};el("track").append(b)}
+el("scrub").oninput=e=>{stop();show(Number(e.target.value))};
+el("play").onclick=()=>{
+ if(timer){stop();return}
+ if(position===5)show(1);
+ el("play").textContent="Pause";
+ timer=setInterval(()=>show(position+1),850);
+};
+el("skip").onclick=()=>{show(5);el("heading").focus()};
+choices.forEach((button,i)=>button.onclick=()=>{
+ choices.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+ el("result").hidden=false;el("verdict").textContent=responses[i][0];el("reason").textContent=responses[i][1];
+});
+el("save").onclick=()=>{
+ const choice=choices.find(b=>b.getAttribute("aria-pressed")==="true");
+ const body=["SentriX | Synthetic exercise","E1–E4 09:00–09:03 UTC · Four failed attempts","E5 09:04 UTC · Successful sign-in","Identity and authorization unknown.","Your choice: "+choice.textContent,el("reason").textContent].join("\n");
+ const a=document.createElement("a");a.download="sentrix-exercise.txt";a.href=URL.createObjectURL(new Blob([body],{type:"text/plain"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+el("reset").onclick=()=>{stop();show(1);el("play").focus()};
+show(1);
+</script></body></html>

@@ -23,7 +23,7 @@ def build(folder):
 
 
 if __name__ == "__main__":
-    import uvicorn
+    from scripts.demo_start import start
     with TemporaryDirectory(prefix="sentrix-public-") as folder:
         print("Synthetic demo only · http://127.0.0.1:8766/console")
-        uvicorn.run(build(folder), host="127.0.0.1", port=8766, access_log=False)
+        start(build(folder),8766)

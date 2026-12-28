@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import os
 
-import uvicorn
+from scripts.demo_start import start
 
 
 def seed(app=None):
@@ -36,4 +36,4 @@ if __name__ == "__main__":
         os.environ.pop("SENTRIX_FEED", None)
         from backend.local_copilot import managed
         with managed():
-            uvicorn.run(seed(), host="127.0.0.1", port=8765, access_log=False)
+            start(seed(),8765)

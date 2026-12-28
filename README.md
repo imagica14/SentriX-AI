@@ -2,6 +2,8 @@
 
 **Four failed sign-ins. Then a success. Was it the owner or someone else?** Investigate that question in a browser, follow the evidence and write a decision a teammate can review.
 
+**No Python needed for the short exercise.** [Download the offline walkthrough](https://github.com/imagica14/SentriX-AI/raw/refs/heads/main/docs/SentriX-Walkthrough.html) and open the saved HTML file in a browser. Choose **Replay events**, make a decision and download your case brief. The five events and feedback are scripted. No uploads, analytics, model calls or sign-in. For the interactive console, follow the setup below and keep Terminal open. If your browser doesn’t open automatically, visit http://127.0.0.1:8766/console#welcome on the same computer.
+
 [Run the demo](#run-the-demo) · [Try a case](#try-a-case) · [File formats](#file-formats) · [Evidence and limits](#evidence-and-limits)
 
 ![The guided welcome screen](docs/screenshots/academy/welcome.png)
