@@ -1,0 +1,14 @@
+{
+  "dos.onnx": "d8e425628b6865bcfedf5bd3ab449d9ceeaf86fedaabe5bc56d5ba0cd1a2c94c",
+  "final_stage1_family_encoder.json": "54a5b85c4c6efc516996202aec7882f0cf730e10e0ae88b246ac42d74059d511",
+  "final_stage1_feature_columns.json": "7ae8c123332c05b1136e1093c53d710b69b5c397ad15309e207667b104f5fe4c",
+  "final_stage2_bruteforce_encoder.json": "b6db161da95e71c14d158963c41c7d85421f2e9f3c2887cff03d53eb9acf2cc3",
+  "final_stage2_bruteforce_feature_columns.json": "7ae8c123332c05b1136e1093c53d710b69b5c397ad15309e207667b104f5fe4c",
+  "final_stage2_bruteforce_specialist.ubj": "0e6950b3e06f62ac9c30b93d5c03dde8a6628bda9eb608920aa6e437b5513d5b",
+  "final_stage2_ddos_encoder.json": "9947df9cf442b2e9d44c60b2f0e9bd42320e880c3576db66ad2f79a78f3881dc",
+  "final_stage2_ddos_feature_columns.json": "7ae8c123332c05b1136e1093c53d710b69b5c397ad15309e207667b104f5fe4c",
+  "final_stage2_ddos_specialist.json": "517bb5e748744a5e2718a64d7ff032b72222690055903a81520c344a4ed7e1fb",
+  "final_stage2_dos_encoder.json": "dc801b46f2c6d03eb1c36ddd44e5efd1671ecf08fdeb480271aa87fd50a327dc",
+  "final_stage2_dos_feature_columns.json": "7ae8c123332c05b1136e1093c53d710b69b5c397ad15309e207667b104f5fe4c",
+  "stage1.onnx": "6d24027dec6458a1caafcde66d8176ff00576cf1b4cbbba14d11451f992ea6d5"
+}

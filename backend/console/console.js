@@ -21,7 +21,7 @@ async function api(path,method="GET",data){
  else if(data){options.headers={"Content-Type":"application/json"}; options.body=JSON.stringify(data)}
  const res=await fetch(path,options);
  if(!res.ok){
- const tips={401:"Sign in to staging.",403:"Analyst access is required for changes and case questions.",413:"Split the file into smaller batches.",422:"Check the format and required fields in Help Academy.",400:"Check the file type and encoding."};
+ const tips={410:"This review session has ended.",429:"Review limit reached. Pause before retrying.",401:"Sign in to staging.",403:"Analyst access is required for changes and case questions.",413:"Split the file into smaller batches.",422:"Check the format and required fields in Help Academy.",400:"Check the file type and encoding."};
  throw Error("Request failed ("+res.status+"). "+(tips[res.status]||"Check the service and try again."));
 }
  return res.json();
@@ -62,6 +62,14 @@ async function refresh(id=current?.incident_id){
  comparison(data.comparison);
  put("mode",(data.synthetic?"Synthetic replay · temporary data":"Case data · "+data.role)+(data.profile==="onnx"?" · ONNX candidate":""));
  $("sourceOptions").hidden=$("attach").hidden=$("actions").hidden=$("upload").hidden=data.role==="viewer";
+ $("reviewSample").hidden=!data.reviewer;
+ if(data.reviewer){
+  $("sourceOptions").hidden=$("attach").hidden=$("upload").hidden=true;
+  $("readOnly").hidden=false;
+  put("readOnly","Only the bundled sample is accepted. Select Score sample flow at the top of this page.");
+  put("flowHint","This private review uses a temporary case database. Export your report before the session ends.");
+  put("mode","Private review · synthetic data only · ONNX");
+ }
  if(data.replay_only){
   $("upload").hidden=true;
   $("readOnly").hidden=false;
@@ -183,6 +191,22 @@ for(const action of ["save","review"])$(action).onclick=()=>run(async()=>{
   else await api("/incidents/"+id+"/status","PUT",{status:$("decision").value,analyst_notes:text});
   if(id===current.incident_id){$("note").value="";await refresh(id)}
  }finally{$(action).disabled=false}
+});
+$("sampleRun").onclick=()=>run(async()=>{
+ const button=$("sampleRun");
+ button.disabled=true;
+ put("sampleResult","Scoring the bundled flow…");
+ try{
+  const response=await fetch("/console/flow-template.csv");
+  if(!response.ok)throw Error("Sample unavailable.");
+  const body=new FormData();
+  body.append("file",await response.blob(),"sample.csv");
+  const output=await api("/predict","POST",body);
+  const row=output.results[0];
+  put("sampleResult",human(row.predicted_family)+" · "+human(row.predicted_attack)+" · Family confidence "+percent(row.stage1_confidence)+". This is a synthetic input, not proof of an incident.");
+  await refresh();
+ }catch(error){put("sampleResult","Sample unavailable. "+error.message)}
+ finally{button.disabled=false}
 });
 $("csv").onchange=()=>run(async()=>{
  if(!$("csv").files.length)return;

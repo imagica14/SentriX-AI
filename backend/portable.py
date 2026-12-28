@@ -15,6 +15,8 @@ def directory():
 
 
 def manifest():
+    if os.getenv("SENTRIX_DESKTOP")=="1" and os.getenv("SENTRIX_MODE")=="local":
+        return json.loads((ROOT/"ops/desktop-hashes.json").read_text())
     return json.loads((ROOT/"ops/onnx-models.json").read_text())
 
 

@@ -1,0 +1,56 @@
+"""Run only against a disposable desktop session. Requires Playwright and Chrome."""
+from playwright.sync_api import sync_playwright
+import argparse
+
+
+def check(port, ai):
+    url=f"http://127.0.0.1:{port}"
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(channel="chrome")
+        for width in (1366,390):
+            p=browser.new_page(viewport={"width":width,"height":844})
+            p.set_default_timeout(20000)
+            external=[]
+            def gate(route):
+                if route.request.url.startswith(url+"/"):
+                    return route.continue_()
+                external.append(route.request.method)
+                route.abort()
+            p.route("**/*",gate)
+            def visit(name):
+                p.goto(url+"/console#"+name)
+                p.locator("[data-section="+name+"]").first.wait_for(state="visible")
+                assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+            visit("welcome")
+            if ai:
+                visit("copilot")
+                p.fill("#query","What should I check next?")
+                p.click("#ask")
+                p.locator("#dialogue").filter(has_text="Suggested question").wait_for()
+                answer=p.inner_text("#dialogue")
+                assert "Qwen" in answer and "Evidence ·" in answer
+            visit("ingest")
+            with p.expect_download() as flow:
+                p.locator('#ingest a[href="/console/flow-template.csv"]').first.click()
+            with p.expect_response(url+"/predict") as response:
+                p.set_input_files("#csv",{"name":"flow.csv","mimeType":"text/csv","buffer":flow.value.path().read_bytes()})
+            assert response.value.ok, response.value.status
+            output=response.value.json()
+            assert output["total_records"]==1 and output["results"][0]["predicted_family"]
+            visit("reports")
+            with p.expect_download() as pdf:
+                p.click("#brief")
+            assert pdf.value.path().read_bytes().startswith(b"%PDF")
+            visit("help")
+            assert not external
+            print("PASS",width,"Qwen",ai,"family",output["results"][0]["predicted_family"],"PDF, help, zero external browser requests")
+            p.close()
+        browser.close()
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--port",type=int,required=True)
+    parser.add_argument("--no-ai",action="store_true")
+    args=parser.parse_args()
+    check(args.port,not args.no_ai)

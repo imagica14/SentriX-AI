@@ -31,7 +31,7 @@ def overview(request: Request):
             FROM incidents ORDER BY id DESC LIMIT 100""")]
     latest = analytics.latest_results
     health = summarize(latest) if latest is not None else None
-    return dict(replay_only=getattr(request.app.state,"replay_only",False),profile=os.getenv("SENTRIX_PROFILE","native"),comparison=json.loads((ROOT / "comparison.json").read_text()),
+    return dict(reviewer=getattr(request.app.state,"reviewer",False), replay_only=getattr(request.app.state,"replay_only",False),profile=os.getenv("SENTRIX_PROFILE","native"),comparison=json.loads((ROOT / "comparison.json").read_text()),
                 cases=cases, synthetic=getattr(request.app.state, "synthetic", False),
                 latest=health, trend=trend(), drift=drift(), role=getattr(request.state, "role", "local"))
 

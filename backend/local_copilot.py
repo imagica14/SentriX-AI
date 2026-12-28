@@ -1,5 +1,6 @@
 """Managed single-user demo inference. No uploaded logs, tools or external URLs."""
 import hashlib
+import platform
 import http.client
 import json
 import os
@@ -15,6 +16,15 @@ from contextlib import contextmanager
 ROOT = Path(__file__).resolve().parents[1] / ".sentrix-onnx/llm"
 MODEL = "183715c435899236895da3869489cc30ac241476b4971a20285b1a462818a5b4"
 ARCHIVE = "fb427cec41ab9f33b0be11c321cf532b4e469b486a2db37fcaff3ae5c09f313d"
+def runtime_asset():
+    system = (platform.system(),platform.machine().lower())
+    if system==("Darwin","arm64"):
+        return "llama-b13743-bin-macos-arm64.tar.gz",ARCHIVE
+    if system==("Linux","x86_64"):
+        return "llama-b13743-bin-ubuntu-x64.tar.gz","910db3430bca5f117d9e559f05e361923911def07921426b2fb33f7c6d02b568"
+    raise OSError("Use Apple Silicon or Ubuntu x86-64 for local Qwen")
+
+
 _session = None
 _gate = threading.Lock()
 
@@ -34,7 +44,7 @@ def managed():
         try:
             model = ROOT / "ollama.gguf"
             archive = ROOT / "runtime.tgz"
-            if os.getenv("SENTRIX_MODE") == "local" and verified(model, MODEL) and verified(archive, ARCHIVE):
+            if os.getenv("SENTRIX_MODE") == "local" and verified(model, MODEL) and verified(archive, runtime_asset()[1]):
                 # Extract the pinned distribution for this session only.
                 subprocess.run(["/usr/bin/tar", "-xzf", str(archive), "-C", folder], check=True, timeout=15)
                 exe = Path(folder)/"llama-b13743/llama-server"
@@ -47,7 +57,7 @@ def managed():
                 process = subprocess.Popen([str(exe),"-m",str(model),"--offline","--host","127.0.0.1",
                     "--port",str(port),"--api-key-file",str(auth),"--no-webui","--no-agent","--no-slots",
                     "--no-ui-mcp-proxy","--no-cache-prompt","--no-mmproj","--log-disable","-c","2048",
-                    "-t","3","-np","1","-n","110"], cwd=folder, env={"HOME":folder,"PATH":"/usr/bin:/bin"},
+                    "-t","3","-np","1","-n","110"], cwd=folder, env={"HOME":folder,"PATH":"/usr/bin:/bin","LD_LIBRARY_PATH":str(exe.parent)},
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 for _ in range(100):
                     if process.poll() is not None:

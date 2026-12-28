@@ -1,4 +1,4 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, HTTPException, Request
 import pandas as pd
 import io
 import csv
@@ -24,7 +24,7 @@ router = APIRouter(
 
 @router.post("/predict")
 async def predict_csv(
-    file: UploadFile = File(...)
+    file: UploadFile = File(...), request: Request = None
 ):
 
     # ----------------------------------------------
@@ -46,6 +46,10 @@ async def predict_csv(
     try:
 
         contents = await file.read()
+        if request is not None and getattr(request.app.state, "reviewer", False):
+            from backend.routers.console import flow_template
+            if contents != flow_template(request).body:
+                raise HTTPException(422, "Reviewer mode accepts only the bundled synthetic flow.")
 
         reader = csv.reader(io.TextIOWrapper(io.BytesIO(contents), encoding="utf-8-sig",newline=""),strict=True)
         header = [c.strip() for c in next(reader)]
