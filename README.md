@@ -1,5 +1,11 @@
 # SentriX-AI
 
+**[Try the browser ML + AI lab →](https://imagica14.github.io/SentriX-AI/lab/)**
+
+Choose a synthetic case, run the sign-in classifier, ask a guided question and download a cited report. No installation or account. Optional AI downloads about 155 MB and runs locally. The lab uses its own teaching model and constrained language generation. Private flow detection and open-ended investigation are outside this page.
+
+[Architecture](docs/architecture.md) · [Teacher guide, test evidence and roadmap](docs/release-review.md) · [Full local dashboard setup](#run-the-demo)
+
 **[Play the 30-second case in your browser →](https://imagica14.github.io/SentriX-AI/)**
 
 Four failed sign-ins, then a success. Did the owner sign in? Choose **Replay events**, decide what to verify and download a brief. This scripted exercise needs no account or installation. [Download an offline copy](https://github.com/imagica14/SentriX-AI/raw/refs/heads/main/docs/SentriX-Walkthrough.html).
