@@ -28,16 +28,26 @@ Security alerts can be overwhelming. SentriX-AI turns network traffic and securi
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[Network flows and logs] --> B[Validate and normalize]
-    B --> C[ML detection]
-    C --> D[Correlate related events]
-    D --> E[Explain evidence and risk]
-    E --> F[Human investigation]
-    F --> G[Review and report]
-    C --> H[Model health]
-    H --> F
+```text
+ NETWORK FLOWS + SECURITY LOGS
+              │
+              ▼
+    01  VALIDATE & NORMALIZE
+              │
+              ▼
+    02  ML THREAT DETECTION ──► MODEL HEALTH
+              │                      │
+              ▼                      │
+    03  CORRELATE EVENTS             │
+              │                      │
+              ▼                      │
+    04  EVIDENCE & RISK              │
+              │                      │
+              ▼                      ▼
+    05  HUMAN INVESTIGATION & REVIEW
+              │
+              ▼
+          INCIDENT REPORT
 ```
 
 The detection architecture evaluates tree-based classifiers and a hierarchical pipeline with specialist models. Sequence and anomaly models are benchmarked separately. An alert is a hypothesis, not proof of an attack; human review remains part of the workflow.
