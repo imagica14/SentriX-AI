@@ -1,0 +1,36 @@
+FROM python:3.11-slim-trixie@sha256:0601b079dbe4641570f9a6f8094aa12f927dca72f81bf7419fb32fd40184dbcb AS wheels
+COPY ops/onnx-linux.lock /lock
+RUN test "$(uname -m)" = x86_64 && python -m venv --without-pip /opt/runtime \
+ && sed -E '/^(pip|setuptools|watchfiles|websockets|uvloop|httptools|python-dotenv|PyYAML)==/d' /lock > /runtime.lock \
+ && grep -E "^(pip|setuptools)==" /lock > /tools.lock \
+ && python -m pip install --no-cache-dir --require-hashes --only-binary=:all: --force-reinstall --no-deps -r /tools.lock \
+ && python -m pip --python /opt/runtime install --no-cache-dir --require-hashes --only-binary=:all: -r /runtime.lock \
+ && python -m pip --python /opt/runtime check
+
+FROM cgr.dev/chainguard/wolfi-base@sha256:f3f22dd33a836ed631db7bfa616c386e4b39c4763120b24ced9179f1720e2505 AS runtime
+RUN apk add --no-cache python-3.11=3.11.18-r2 libgomp=16.2.0-r5 libstdc++=16.2.0-r5 sqlite-libs=3.55.0-r0
+COPY --from=wheels /opt/runtime/lib/python3.11/site-packages/ /opt/packages/
+ENV PYTHONPATH=/opt/packages PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+RUN python3.11 -c "import sqlite3,ssl,onnxruntime,xgboost,sklearn,pandas,fastapi,uvicorn; from importlib.util import find_spec; assert not any(map(find_spec,['pip','setuptools','lightgbm'])); print(sqlite3.sqlite_version,ssl.OPENSSL_VERSION)"
+USER 10001:10001
+
+FROM wheels AS overlay
+WORKDIR /src
+COPY ai_engine/ ai_engine/
+COPY backend/inventory.py backend/inventory.py
+COPY scripts/prepare_onnx.py scripts/prepare_onnx.py
+COPY ops/public-source-lock.json ops/source-lock.json
+RUN python -B -m scripts.prepare_onnx overlay /profile
+
+FROM runtime
+USER 0:0
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 SENTRIX_MODE=staging SENTRIX_PROFILE=onnx SENTRIX_ONNX_MODELS=/models SENTRIX_DB=/state/sentrix.db SENTRIX_USERS_FILE=/run/secrets/accounts
+WORKDIR /srv
+COPY --from=overlay /profile/ai_engine/ ai_engine/
+COPY backend/ backend/
+COPY ops/staging.py ops/onnx-models.json ops/
+COPY scripts/staging_smoke.py scripts/staging_smoke.py
+RUN chmod -R a+rX /srv/backend /srv/ai_engine /srv/ops /srv/scripts && test -r backend/portable.py && test -r backend/local_copilot.py
+USER 10001:10001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s CMD python3.11 -c "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready',timeout=3)"
+CMD ["python3.11","-m","ops.staging"]

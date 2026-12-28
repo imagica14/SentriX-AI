@@ -10,12 +10,26 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Build dependencies only
+      - name: Build application without external model mounts
         run: |
-          mkdir -p "$RUNNER_TEMP/context/ops"
-          cp ops/onnx-linux.lock "$RUNNER_TEMP/context/ops/"
-          docker build --pull -t sentrix-runtime -f ops/Dockerfile.runtime "$RUNNER_TEMP/context"
-          docker run --rm --network none --read-only sentrix-runtime python -c "import os,sqlite3,onnxruntime,xgboost; assert os.getuid()==10001; assert sqlite3.connect(':memory:').execute('SELECT 1').fetchone()==(1,)"
+          mkdir -p "$RUNNER_TEMP/context"
+          git archive HEAD backend ai_engine/config/config.py ai_engine/preprocessing/preprocess.py ai_engine/inference/predict.py ai_engine/explainability/explainer.py ai_engine/explainability/family_audit.py ops/onnx-linux.lock ops/public-source-lock.json ops/staging.py ops/onnx-models.json scripts/prepare_onnx.py scripts/staging_smoke.py | tar -x -C "$RUNNER_TEMP/context"
+          docker build --pull -t sentrix-runtime -f ops/Dockerfile.wolfi "$RUNNER_TEMP/context"
+          docker inspect --format '{{.Id}} {{.Size}}' sentrix-runtime
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m -i sentrix-runtime python3.11 - <<'PY'
+          import os,sqlite3,onnxruntime,xgboost,ops.staging
+          from backend.portable import verify_profile
+          assert os.getuid()==10001
+          assert sqlite3.connect(':memory:').execute('SELECT 1').fetchone()==(1,)
+          os.environ['SENTRIX_ONNX_MODELS']='/tmp'
+          try:
+              verify_profile()
+          except RuntimeError as exc:
+              assert str(exc)=='ONNX inventory mismatch', str(exc)
+          else:
+              raise AssertionError("Empty model inventory accepted")
+          PY
+          docker run --rm --network none sentrix-runtime apk info -v | sort
       - name: Scan every severity and fail on findings
         working-directory: ${{ runner.temp }}
         run: |
