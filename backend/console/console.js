@@ -25,7 +25,7 @@ async function api(path,method="GET",data){
   const issue=await res.json().catch(()=>null);
   if(typeof issue?.detail==="string" && issue.detail.startsWith("No flows scored."))throw Error(issue.detail);
  }
- const tips={410:"This review session has ended.",429:"Review limit reached. Pause before retrying.",401:"Sign in to staging.",403:"Analyst access is required for changes and case questions.",413:"Split the file into smaller batches.",422:"Check the format and required fields in Help Academy.",400:"Check the file type and encoding."};
+ const tips={408:"Upload timed out. Retry with a smaller file.",409:"This save conflicts with a previous note. Check the case history.",410:"This review session has ended.",429:"Review limit reached. Pause before retrying.",401:"Sign in to staging.",403:"Analyst access is required for changes and case questions.",413:"Split the file into smaller batches.",422:"Check the format and required fields in Help Academy.",400:"Check the file type and encoding."};
  throw Error("Request failed ("+res.status+"). "+(tips[res.status]||"Check the service and try again."));
 }
  return res.json();
@@ -193,14 +193,21 @@ $("export").onclick=()=>{
  a.href=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:"application/json"}));
  a.download="case-"+current.incident_id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
+let pendingNote=null;
 for(const action of ["save","review"])$(action).onclick=()=>run(async()=>{
  const text=$("note").value.trim(),id=current.incident_id;
  if(!text)throw Error("Add a rationale before saving.");
  $(action).disabled=true;
  try{
-  if(action==="save")await api("/incidents/"+id+"/notes","POST",{kind:$("kind").value,text});
+  if(action==="save"){
+   const kind=$("kind").value;
+   if(pendingNote?.id!==id || pendingNote.kind!==kind || pendingNote.text!==text)
+    pendingNote={id,kind,text,key:crypto.randomUUID()};
+   await api("/incidents/"+id+"/notes","POST",{kind,text,request_id:pendingNote.key});
+   pendingNote=null;
+  }
   else await api("/incidents/"+id+"/status","PUT",{status:$("decision").value,analyst_notes:text});
-  if(id===current.incident_id){$("note").value="";await refresh(id)}
+  if(id===current?.incident_id && $("note").value.trim()===text){$("note").value="";await refresh(id)}
  }finally{$(action).disabled=false}
 });
 $("sampleRun").onclick=()=>run(async()=>{

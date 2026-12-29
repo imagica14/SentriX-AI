@@ -1,4 +1,5 @@
 """Loopback development and private TLS-terminated staging access."""
+import asyncio
 import base64
 import re
 from contextvars import ContextVar
@@ -35,6 +36,8 @@ def credentials():
 class Guard:
     def __init__(self, app):
         self.app = app
+        self.desktop = os.getenv("SENTRIX_DESKTOP") == "1"
+        self.writes = 0
         self.mode = os.getenv("SENTRIX_MODE", "local")
         if self.mode not in ("local", "staging"):
             raise ValueError("Invalid mode")
@@ -46,6 +49,19 @@ class Guard:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        if not self.desktop or scope["method"] not in ("POST", "PUT", "PATCH", "DELETE"):
+            return await self.dispatch(scope, receive, send)
+        # One ASGI loop per desktop. Never queue additional upload bodies.
+        if self.writes >= 4:
+            return await JSONResponse({"detail": "Workspace busy"}, status_code=429,
+                                      headers={"Retry-After": "2"})(scope, receive, send)
+        self.writes += 1
+        try:
+            return await self.dispatch(scope, receive, send)
+        finally:
+            self.writes -= 1
+
+    async def dispatch(self, scope, receive, send):
         start = perf_counter()
         headers = Headers(scope=scope)
         path = scope["path"]
@@ -108,7 +124,16 @@ class Guard:
                 return await reject(400)
             chunks = bytearray()
             while True:
-                chunk = await receive()
+                if self.desktop:
+                    remaining = 15 - (perf_counter() - start)
+                    if remaining <= 0:
+                        return await reject(408)
+                    try:
+                        chunk = await asyncio.wait_for(receive(), remaining)
+                    except TimeoutError:
+                        return await reject(408)
+                else:
+                    chunk = await receive()
                 if chunk["type"] == "http.disconnect":
                     return
                 if len(chunks) + len(chunk.get("body",b"")) > LIMIT:
@@ -119,7 +144,14 @@ class Guard:
             if "content-length" in headers and len(chunks)!=int(headers["content-length"]):
                 return await reject(400)
 
+            original_receive = receive
+            delivered = False
+
             async def replay():
+                nonlocal delivered
+                if delivered:
+                    return await original_receive()
+                delivered = True
                 return {"type":"http.request","body":bytes(chunks),"more_body":False}
             receive = replay
         scope.setdefault("state", {})["role"] = role

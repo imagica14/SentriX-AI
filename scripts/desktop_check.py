@@ -69,6 +69,25 @@ def check(port, ai):
                 p.keyboard.press("Enter")
                 p.locator(selector).get_by_text(phrase, exact=False).first.wait_for()
                 assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+            # Commit the first save but simulate a lost response in this browser.
+            marker = f"Retry fixture {width}"
+            saved = []
+            def lose_response(route):
+                response = route.fetch()
+                assert response.ok
+                saved.append(response.json()["entry"])
+                route.abort()
+            p.route(url+"/incidents/*/notes", lose_response, times=1)
+            p.fill("#note",marker)
+            with p.expect_event("requestfailed", predicate=lambda r:r.url.endswith("/notes")):
+                p.click("#save")
+            assert p.input_value("#note")==marker
+            with p.expect_response(lambda r:r.url.endswith("/notes")) as retry:
+                p.click("#save")
+            assert saved == [retry.value.json()["entry"]]
+            p.locator("#history p").filter(has_text=marker).wait_for()
+            assert p.locator("#history p").filter(has_text=marker).count()==1
+            print("PASS single note after lost response",width)
             assert not external
             print("PASS",width,"Qwen",ai,"family",output["results"][0]["predicted_family"],"PDF, help, zero external browser requests")
             p.close()

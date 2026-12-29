@@ -16,6 +16,7 @@ router = APIRouter(prefix="/incidents/{incident_id}", tags=["Casebook"])
 
 
 class Note(BaseModel):
+    request_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{16,64}$")
     kind: Literal["hypothesis", "alternative", "observation", "decision", "follow_up"]
     text: str = Field(min_length=1, max_length=2000)
 
@@ -46,8 +47,20 @@ def annotate(incident_id: int, note: Note):
     if not note.text.strip():
         raise HTTPException(422, "Note is empty")
     with closing(get_connection()) as db, db:
+        if note.request_id:
+            db.execute("BEGIN IMMEDIATE")
+            old = db.execute("""SELECT h.id,h.incident_id,h.action,h.notes
+                FROM note_receipts r JOIN case_history h ON h.id=r.entry
+                WHERE r.actor=request_actor() AND r.request_id=?""", (note.request_id,)).fetchone()
+            if old:
+                if tuple(old)[1:] != (incident_id, note.kind, note.text.strip()):
+                    raise HTTPException(409, "Note request already used")
+                return {"entry": old[0]}
         cursor = db.execute("INSERT INTO case_history(incident_id,action,notes) VALUES(?,?,?)",
                             (incident_id, note.kind, note.text.strip()))
+        if note.request_id:
+            db.execute("INSERT INTO note_receipts(actor,request_id,entry) VALUES(request_actor(),?,?)",
+                       (note.request_id, cursor.lastrowid))
         return {"entry": cursor.lastrowid}
 
 

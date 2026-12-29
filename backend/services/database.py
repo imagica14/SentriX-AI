@@ -82,6 +82,11 @@ def initialize_database():
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             UNIQUE(incident_id, evidence_ref)
         );
+        CREATE TABLE IF NOT EXISTS note_receipts(
+            actor TEXT NOT NULL, request_id TEXT NOT NULL,
+            entry INTEGER NOT NULL UNIQUE REFERENCES case_history(id),
+            PRIMARY KEY(actor,request_id)
+        );
         CREATE TABLE IF NOT EXISTS case_authors(
             entry INTEGER PRIMARY KEY REFERENCES case_history(id), actor TEXT NOT NULL
         );

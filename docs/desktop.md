@@ -121,3 +121,13 @@ To repeat on a disposable running session, install Playwright and Chrome in a se
 ### Check a result before acting
 
 Search **Help Academy** for **trust a prediction**. If measurements are missing, compare the upload with the flow template and re-export the original data. In **Model health**, expand **How reliable is this score?** for the limits of research testing. In an incident, open **How do I verify this alert?** and corroborate the device and time with a separate record. Keep unresolved cases under review. These checks leave scoring and the model pack unchanged.
+
+### Saving notes and keeping workspaces separate
+
+If Save loses its reply, leave the note and case unchanged and click Save again. The page reuses a request ID and the same committed note is returned. After reloading or editing, check case history before submitting again. This protection covers notebook saves only. Check the result before repeating an upload or a status change.
+
+Each desktop launch has its own temporary database. Tabs on one port share data, and any local user with access to that port can use it. Export reports before stopping. For two disposable workspaces, start the usual command in two terminals, setting SENTRIX_DESKTOP_PORT to a different unused loopback port in each. This is process separation for one trusted computer. It does not provide separate user accounts.
+
+Desktop admits four simultaneous write requests per process. A fifth receives HTTP 429. Wait at least two seconds before retrying. Incomplete request bodies have a 15-second receive budget. A disconnect while uploading releases capacity. Once processing starts, a client timeout may still leave a committed change. Model execution has no new hard deadline.
+
+**Local verification.** On two disposable Apple Silicon launches (one with --no-ai), python -m scripts.workspace_check 18841 18842 exercised 12 same-key requests with four workers, one entry, conflicting changes rejected, separate case and database histories, a legacy save, four unfinished uploads, fifth-write rejection, reads, disconnect and timeout recovery. Use only fresh disposable instances for this test. Browser checks at 1366 and 390 pixels simulated a lost response after commit and verified one note after retry. This bounded check does not establish sustained throughput.
