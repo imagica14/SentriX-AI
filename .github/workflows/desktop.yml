@@ -33,4 +33,9 @@ jobs:
             sleep 2
           done
           curl -fsS http://127.0.0.1:8765/ready
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            .sentrix-onnx/desktop-env/Scripts/python.exe -m scripts.check_desktop_launch 8765
+          else
+            .sentrix-onnx/desktop-env/bin/python -m scripts.check_desktop_launch 8765
+          fi
           python -m scripts.desktop_check --port 8765

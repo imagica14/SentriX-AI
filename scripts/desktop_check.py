@@ -25,7 +25,12 @@ def check(port, ai):
             if ai:
                 visit("copilot")
                 p.fill("#query","What should I check next?")
-                p.click("#ask")
+                with p.expect_response(lambda r:r.url.endswith("/copilot"),timeout=75000) as answer_response:
+                    p.click("#ask")
+                response=answer_response.value
+                print("Copilot HTTP",response.status,flush=True)
+                assert response.ok and response.json().get("followup"), "No generated follow-up"
+
                 p.locator("#dialogue").filter(has_text="Suggested question").wait_for(timeout=75000)
                 answer=p.inner_text("#dialogue")
                 assert "Qwen" in answer and "Evidence ·" in answer

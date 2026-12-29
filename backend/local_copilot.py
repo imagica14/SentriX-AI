@@ -109,7 +109,7 @@ def generate(question, facts):
     client = http.client.HTTPConnection("127.0.0.1",session[1],timeout=60)
     try:
         schema = {"type":"object","properties":{"key":{"type":"string","enum":list(facts)},
-                  "followup":{"type":"string","pattern":"^(Can|Is|Was|Did|Do|What|Which) [A-Za-z ,'-]{5,118}[?]$"}},"required":["key","followup"],"additionalProperties":False}
+                  "followup":{"type":"string","pattern":"^(Can|Is|Was|Did|Do|What|Which) [A-Za-z ,'-]{0,35}(owner|event|login|account|alert|evidence|log|confidence|record|activity|time|pattern)[A-Za-z ,'-]{0,55}[?]$"}},"required":["key","followup"],"additionalProperties":False}
         instruction = ("You help an analyst verify an alert. Select the most relevant explanation key and write one short, "
             "neutral verification question for the analyst in English. Start with Can, Is, Was, Did, Do, What or Which. "
             "End with ?. Do not presume a breach, give orders, name people, use numbers or assert new facts. "
@@ -122,8 +122,11 @@ def generate(question, facts):
         client.request("POST","/v1/chat/completions",json.dumps(payload),{"Content-Type":"application/json","Authorization":"Bearer "+session[2]})
         response = client.getresponse()
         if response.status != 200:
+            print("Copilot local HTTP status",response.status,flush=True)
             return None
-        result = json.loads(json.loads(response.read(8192))["choices"][0]["message"]["content"])
+        choice = json.loads(response.read(8192))["choices"][0]
+        print("Copilot completed within budget",choice.get("finish_reason")=="stop",flush=True)
+        result = json.loads(choice["message"]["content"])
         key, line = result["key"], result["followup"].strip()
         if key not in facts or not re.fullmatch(r"(?:Can|Is|Was|Did|Do|What|Which) [A-Za-z ,'-]{5,130}\?",line):
             return None
@@ -132,7 +135,8 @@ def generate(question, facts):
         if not re.search(r"owner|event|sign.in|login|record|time|activity|account|alert|evidence|log|confidence|pattern",line,re.I):
             return None
         return key,line
-    except (OSError,http.client.HTTPException,ValueError,KeyError,TypeError,IndexError,AttributeError):
+    except (OSError,http.client.HTTPException,ValueError,KeyError,TypeError,IndexError,AttributeError) as exc:
+        print("Copilot unavailable",type(exc).__name__,flush=True)
         return None
     finally:
         client.close()

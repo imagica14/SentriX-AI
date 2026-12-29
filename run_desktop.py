@@ -10,7 +10,7 @@ if __name__=="__main__":
         raise SystemExit("Use Python 3.11")
     os.chdir(Path(__file__).resolve().parent)
     os.environ.pop("PYTHONPATH",None)
-    os.environ.update(PYTHONNOUSERSITE="1")
+    os.environ.update(PYTHONNOUSERSITE="1",PYTHONUTF8="1")
     root=Path(".sentrix-onnx/desktop-env")
     python=root/("Scripts/python.exe" if os.name=="nt" else "bin/python")
     if not python.exists():
