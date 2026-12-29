@@ -24,19 +24,19 @@ jobs:
         run: |
           export PYTHONUTF8=1
           python -m pip install playwright==1.56.0
-          SENTRIX_NO_BROWSER=1 python run_desktop.py &
+          SENTRIX_DESKTOP_PORT=18778 SENTRIX_NO_BROWSER=1 python run_desktop.py &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in {1..360}; do
             kill -0 "$pid" || exit 1
-            curl -fs http://127.0.0.1:8765/ready && break
+            curl -fs http://127.0.0.1:18778/ready && break
             sleep 2
           done
-          curl -fsS http://127.0.0.1:8765/ready
+          curl -fsS http://127.0.0.1:18778/ready
           if [[ "$RUNNER_OS" == "Windows" ]]; then
-            .sentrix-onnx/desktop-env/Scripts/python.exe -m scripts.check_desktop_launch 8765
+            .sentrix-onnx/desktop-env/Scripts/python.exe -m scripts.check_desktop_launch 18778
           else
-            .sentrix-onnx/desktop-env/bin/python -m scripts.check_desktop_launch 8765
+            .sentrix-onnx/desktop-env/bin/python -m scripts.check_desktop_launch 18778
           fi
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             .sentrix-onnx/desktop-env/Scripts/python.exe -c "from ai_engine.tests.test_incident_benchmark import test_synthetic_incidents as check; check()"
@@ -44,4 +44,5 @@ jobs:
             .sentrix-onnx/desktop-env/bin/python -c "from ai_engine.tests.test_incident_benchmark import test_synthetic_incidents as check; check()"
           fi
           echo "PASS synthetic incident regression"
-          python -m scripts.desktop_check --port 8765
+          python -m scripts.desktop_check --port 18778
+          python -m scripts.check_complete_browser 18778

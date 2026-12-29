@@ -21,6 +21,10 @@ async function api(path,method="GET",data){
  else if(data){options.headers={"Content-Type":"application/json"}; options.body=JSON.stringify(data)}
  const res=await fetch(path,options);
  if(!res.ok){
+ if(res.status===422 && path.split("?")[0]==="/predict"){
+  const issue=await res.json().catch(()=>null);
+  if(typeof issue?.detail==="string" && issue.detail.startsWith("No flows scored."))throw Error(issue.detail);
+ }
  const tips={410:"This review session has ended.",429:"Review limit reached. Pause before retrying.",401:"Sign in to staging.",403:"Analyst access is required for changes and case questions.",413:"Split the file into smaller batches.",422:"Check the format and required fields in Help Academy.",400:"Check the file type and encoding."};
  throw Error("Request failed ("+res.status+"). "+(tips[res.status]||"Check the service and try again."));
 }
@@ -61,6 +65,7 @@ async function refresh(id=current?.incident_id){
  cases=data.cases;overview(data);
  comparison(data.comparison);
  put("mode",(data.synthetic?"Synthetic replay · temporary data":"Case data · "+data.role)+(data.profile==="onnx"?" · ONNX candidate":""));
+ $("completeOption").hidden=data.role==="viewer" || data.reviewer || data.replay_only;
  $("sourceOptions").hidden=$("attach").hidden=$("actions").hidden=$("upload").hidden=data.role==="viewer";
  $("reviewSample").hidden=!data.reviewer;
  if(data.reviewer){
@@ -215,7 +220,7 @@ $("sampleRun").onclick=()=>run(async()=>{
 $("csv").onchange=()=>run(async()=>{
  if(!$("csv").files.length)return;
  const data=new FormData();data.append("file",$("csv").files[0]);$("csv").value="";
- const output=await api("/predict","POST",data);
+ const output=await api($("requireComplete").checked?"/predict?require_complete=true":"/predict","POST",data);
  await refresh(output.results.find(r=>r.incident?.incident_id)?.incident.incident_id);
  put("notice",output.total_records+" records analyzed · "+output.incidents_created+" new incidents"+(output.input_quality?.warning?" · "+output.input_quality.warning:""));
 });

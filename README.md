@@ -26,6 +26,8 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 
 **Update an existing installation** from a clean checkout on `main`. Export your reports, stop SentriX with Ctrl+C, open a terminal inside SentriX-AI and run `git pull --ff-only origin main`. Then run `py -3.11 run_desktop.py` on Windows or `python3.11 run_desktop.py` on macOS or Ubuntu. If Git refuses, keep your changes and use a fresh clone in a separate folder.
 
+**Check your data** — Select [Require all 78 measurements](docs/desktop.md#check-a-csv-before-scoring) in Ingest & replay to stop incomplete batches before any predictions or incidents are created.
+
 **First investigation** — Start the guided case and open **Copilot**. Ask “What should I check next?” Then try **Ingest & replay → Download synthetic flow → Choose flow CSV** to run a separate real prediction. Export a PDF in **Reports** before closing the app. This research tool can make mistakes.
 
 [Latest release](https://github.com/imagica14/SentriX-AI/releases/latest) · [Install guide and model card](docs/desktop.md) · [Help](docs/screenshots/academy/help.png) · [Copilot](docs/screenshots/academy/copilot.png) · [Reports](docs/screenshots/academy/reports.png)

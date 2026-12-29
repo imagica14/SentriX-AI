@@ -4,7 +4,7 @@
 
 A shared username can refer to different local accounts. SentriX now links a later success to a failure sequence only when the username matches and at least three prior failures share the success's host or source address in the 15-minute window. A broader group of unrelated failures on a shared gateway cannot erase a corroborated account sequence. Repeated failures remain visible even without a supported success link. Check the time zone, device, source address and account owner's explanation before escalation. A shared gateway can serve multiple people. No link is not an all-clear.
 
-The flow upload warning counts missing columns and invalid cells before imputation. A zero is a measurement. A blank or infinity is not. The model can still return a high score after filling missing values. Check the original export and rerun with the complete flow. This warning does not change classifier scores, routing or incident policy. Entirely unusable rows still return 422.
+The optional [complete-data check](desktop.md#check-a-csv-before-scoring) rejects incomplete uploads. In default mode the flow upload warning counts missing columns and invalid cells before imputation. A zero is a measurement. A blank or infinity is not. The model can still return a high score after filling missing values. Check the original export and rerun with the complete flow. This warning does not change classifier scores, routing or incident policy. Entirely unusable rows still return 422.
 
 ## Synthetic regression evidence
 

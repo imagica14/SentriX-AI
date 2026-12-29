@@ -24,7 +24,7 @@ router = APIRouter(
 
 @router.post("/predict")
 async def predict_csv(
-    file: UploadFile = File(...), request: Request = None
+    file: UploadFile = File(...), request: Request = None, require_complete: bool = False
 ):
 
     # ----------------------------------------------
@@ -87,11 +87,42 @@ async def predict_csv(
         raise HTTPException(422, "Provide rows with recognized, unique flow features.")
     numeric = df[features].apply(pd.to_numeric, errors="coerce")
     observed = np.isfinite(numeric).sum(axis=1).to_numpy()
-    if not observed.all():
-        raise HTTPException(422, "Each row needs at least one finite flow value.")
-
     expected = len(EXPECTED_FEATURES)
     missing = [name for name in EXPECTED_FEATURES if name not in features]
+
+    def stop(reason):
+        # Only server-defined names and numeric record positions can enter this text.
+        raise HTTPException(422, "No flows scored. " + reason)
+
+    if not observed.all():
+        stop(f"Record {int(np.flatnonzero(observed == 0)[0])+1} has no usable measurements. "
+             "Use the flow template and supply numeric values.")
+    # A full 78-column header does not guarantee representable measurements.
+    for name in features:
+        values = numeric[name].to_numpy(dtype=float)
+        finite = np.isfinite(values)
+        bad = finite & (np.abs(values) > np.finfo(np.float32).max)
+        reason = "exceeds the detector’s numeric range"
+        if name in ("Protocol", "Dst Port", "Tot Fwd Pkts", "Tot Bwd Pkts"):
+            upper = {"Protocol":255, "Dst Port":65535}.get(name)
+            bad |= finite & ((values < 0) | (np.trunc(values) != values))
+            reason = "must be a non-negative whole number"
+            if upper is not None:
+                bad |= finite & (values > upper)
+                reason = f"must be a whole number from 0 to {upper}"
+        elif name == "Flow Duration":
+            bad |= finite & (values < 0)
+            reason = "must be non-negative and within numeric range"
+        if bad.any():
+            stop(f"Record {int(np.flatnonzero(bad)[0])+1}, {name} {reason}. Check the original export.")
+    if require_complete and missing:
+        stop(f"{len(missing)} required columns missing, including {', '.join(missing[:3])}. "
+             "Compare your headers with the 78-column template.")
+    if require_complete and (observed < expected).any():
+        pos = int(np.flatnonzero(observed < expected)[0])
+        invalid = list(features[~np.isfinite(numeric.iloc[pos].to_numpy(dtype=float))])
+        stop(f"Record {pos+1} needs numeric values for {', '.join(invalid[:3])}. "
+             "Re-export those measurements and upload the corrected file.")
     incomplete = int((observed < expected).sum())
     caution = ("Missing or invalid measurements were filled using this batch’s median or zero. "
                "Check the original flow before relying on the score, even if confidence is high.")

@@ -51,6 +51,23 @@ python3.11 run_desktop.py
 
 [Ingest screenshot](screenshots/academy/ingest.png) · [Cases](screenshots/academy/cases.png) · [Copilot](screenshots/academy/copilot.png) · [Reports](screenshots/academy/reports.png)
 
+## Check a CSV before scoring
+
+In **Ingest & replay**, turn on **Require all 78 measurements** before choosing the CSV. If a required column or numeric measurement is missing, the whole batch stops before scoring or creating incidents. Correct the original export using the named fields and record number (counting from 1 after the header), then upload it again. A rejected upload has no prediction. Never fill a gap with a guessed value just to pass this check.
+
+To try it safely, save the following two lines as a UTF-8 CSV. With the option on, the dashboard should identify 77 missing columns. Then upload **Download synthetic flow** unchanged to score a complete example.
+
+```csv
+Dst Port
+443
+```
+
+The equivalent API request is a multipart file sent to `POST /predict?require_complete=true`. The default still warns and fills gaps with a batch median or zero when possible. Both modes reject rows without usable measurements, finite values beyond the float32 range, negative duration, invalid forward or backward packet counts, and fractional or out-of-range ports or protocols. This check only validates representation and coverage. It cannot verify units, accuracy or safety.
+
+### What the local retest means
+
+The unchanged family classifier reproduced macro F1 0.9462 and balanced accuracy 0.9462 on 2,962 previously used labeled flows. It flagged 67 of 499 benign flows and missed 91 of 2,463 attacks, all 91 in the infiltration family. Two rows contained nonfinite rates and 245 repeated a processed feature vector. Training overlap is unknown. This is a diagnostic on reused data, with no evidence of independent generalization or statistically validated confidence threshold. The complete-data option does not retrain the model.
+
 ## Troubleshooting and support
 
 - A checksum error means the download or local files do not match the release. Stop the dashboard, rename the checkout's hidden `.sentrix-onnx` folder to a backup and rerun to download clean files. Never edit hashes to bypass verification.
