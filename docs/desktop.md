@@ -1,35 +1,62 @@
 # Install the full SentriX dashboard
 
-The [desktop release](https://github.com/imagica14/SentriX-AI/releases/tag/desktop-2026.12.28) includes the original converted detector. The installer downloads it automatically and verifies the ZIP and [all 12 file hashes](../ops/desktop-hashes.json). The optional public replay and browser exercises are separate.
+This runs the original 78-feature classifier, incident workspace, local Qwen Copilot, Help Academy and reports on your computer. Use a 64-bit system, Git, Python **3.11**, a current browser, at least 4 GiB of available memory and 5 GB of free disk. Allow several minutes for downloads on first use. No account, API key or cloud subscription is required.
 
-## First run on an Apple Silicon Mac
+## Windows x64
 
-1. Confirm you have an M-series Mac with at least 4 GiB of available memory and 5 GB free disk. Install [Python 3.11](https://www.python.org/downloads/release/python-3119/) or a maintained 3.11 build and [Git](https://git-scm.com/downloads/mac). You also need the OpenMP runtime for XGBoost. If using Homebrew, run `brew install python@3.11 libomp git` for missing prerequisites. Open Terminal and check `python3.11 --version` and `git --version`.
-2. Check that you have internet access for the first download. No private files, API keys or GitHub account are required.
-3. Open a new Terminal. Paste this block once.
+Install [Git for Windows](https://git-scm.com/download/win), [Python 3.11 x64](https://www.python.org/downloads/release/python-3119/) with the Python launcher and [Microsoft Visual C++ x64 Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe). Open a new PowerShell window in a writable folder with a short path.
+
+```powershell
+py -3.11 --version
+git clone https://github.com/imagica14/SentriX-AI.git
+cd SentriX-AI
+py -3.11 run_desktop.py
+```
+
+## macOS on Apple Silicon
+
+With [Homebrew](https://brew.sh/) installed, run the following in Terminal. Skip the first command if these tools are already installed.
 
 ```sh
+brew install python@3.11 libomp git
 git clone https://github.com/imagica14/SentriX-AI.git
 cd SentriX-AI
 python3.11 run_desktop.py
 ```
 
-4. Wait while Python creates a private environment and installs pinned wheels. The launcher checks every detector file and downloads the official [llama.cpp runtime](https://github.com/ggml-org/llama.cpp/releases/tag/b13743) and [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5:1.5b) from their publishers. The model alone is about 986 MB. SHA-256 checks run before use. The Apache-2.0 model license is saved beside the model. No API key or subscription is needed.
-5. Keep Terminal open. After startup the browser opens [Start here](http://127.0.0.1:8765/console#welcome). Use that address manually if your browser blocks opening. This address works on your own computer only. The single-user session uses a temporary database and requires no login.
+## Ubuntu x86-64
+
+Install Git, libgomp1 and a full Python 3.11 interpreter with venv support. Ubuntu's default Python may be a different version. If needed, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use `uv python install 3.11` and `uv python update-shell`, then reopen Terminal. Check the version before starting.
+
+```sh
+python3.11 --version
+git clone https://github.com/imagica14/SentriX-AI.git
+cd SentriX-AI
+python3.11 run_desktop.py
+```
+
+## Start and stop
+
+1. The installer creates an isolated Python environment. It downloads the [detector ZIP](https://github.com/imagica14/SentriX-AI/releases/tag/desktop-2026.12.28) and checks its SHA-256 and [all 12 file hashes](../ops/desktop-hashes.json). It also checks the official [llama.cpp runtime](https://github.com/ggml-org/llama.cpp/releases/tag/b13743), [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5:1.5b) and Apache license. The model alone is 986 MB.
+2. Leave the terminal open. After startup the browser should open [Start here](http://127.0.0.1:8765/console#welcome). Use that address manually if needed. The dashboard is local to this computer and has no login.
+3. Export reports before pressing Ctrl+C. The temporary session is cleared when the app stops.
+4. To restart, open a terminal in the cloned SentriX-AI folder. Run only `py -3.11 run_desktop.py` on Windows or `python3.11 run_desktop.py` on Mac or Ubuntu. The installer reuses verified downloads. To update an unchanged checkout, stop the app and run `git pull --ff-only` before restarting.
 
 ## Try the actual workflow
 
 - Start the guided case. Inspect the synthetic sign-in timeline and linked evidence. Ask Copilot “What should I check next?” Look for Qwen, a suggested question and evidence references. Qwen chooses a vetted observation and writes a follow-up. The application attaches evidence IDs. An evidence-only summary means generation did not run.
 - Open **Ingest & replay**, click **Download synthetic flow**, then **Choose flow CSV** and select that file. This runs the real hierarchy on 78 features. The flow is separate from the sign-in case. A Benign prediction can produce no new incident. Compare the family confidence and review flags in **Model health**. One synthetic flow cannot establish accuracy.
 - Review an incident, record a decision and export the PDF or JSON in **Reports** before stopping. Use **Help Academy** for formats and examples. Use only authorized, non-sensitive examples. No files are sent to a hosted AI service.
-- Press Control+C in Terminal to stop. This clears the temporary session. In the same project folder start again with `python3.11 run_desktop.py`. The model download is reused.
+
+
+[Ingest screenshot](screenshots/academy/ingest.png) · [Cases](screenshots/academy/cases.png) · [Copilot](screenshots/academy/copilot.png) · [Reports](screenshots/academy/reports.png)
 
 ## Troubleshooting and support
 
-- Missing or altered detector file means the release cannot be verified. Check the folder level and obtain the correct authorized release. Never edit the manifest to make a file pass.
-- Port in use? Keep your other session running. Use `SENTRIX_DESKTOP_PORT=8767 python3.11 run_desktop.py` and open port 8767.
-- Failed downloads? Check internet and certificate setup and retry. If Qwen cannot start, add `--no-ai` for a deliberately reduced evidence-only session. This still requires the detector.
-- Ubuntu x86-64 has a pinned runtime path but the complete install is unverified there. Windows native and Intel Mac are unsupported. A mobile viewport test checks layout only. Do not expose this local app over a network.
+- A checksum error means the download or local files do not match the release. Stop the dashboard, rename the checkout's hidden `.sentrix-onnx` folder to a backup and rerun to download clean files. Never edit hashes to bypass verification.
+- Port 8765 already in use? On Mac or Linux run `SENTRIX_DESKTOP_PORT=8767 python3.11 run_desktop.py`. In PowerShell run `$env:SENTRIX_DESKTOP_PORT="8767"` and then `py -3.11 run_desktop.py`. Open port 8767.
+- A blocked download or missing shared library can prevent local AI startup. Check network access to GitHub and the Ollama registry and verify platform prerequisites. The optional `--no-ai` switch runs evidence summaries only.
+- Intel Mac, Windows ARM and Linux ARM are unverified. A phone-width browser check verifies layout only. Never expose this desktop session to a network.
 
 ## Model card and reproducibility
 
@@ -45,6 +72,17 @@ Sujal Chaturvedi (imagica14) confirms he trained the original four models and en
 - Iman Sharafaldin, Arash Habibi Lashkari and Ali A. Ghorbani. [Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization](https://doi.org/10.5220/0006639801080116), ICISSP 2018, pp. 108–116. Related methodology.
 - Detection archive SHA-256 is `21c56935945c8df32281b852a4c328a6ba3982ba87236d639f29682c17e04b89`. The installer checks this before opening the archive.
 
-### Local acceptance check
 
-On 28 December 2026 a clean checkout of 3b3f7d1 on Apple Silicon used a fresh Python 3.11 environment, a local authorized pack and cached files from a separate verified installer download. The browser test at widths 1366 and 390 ran a real Qwen follow-up with evidence, scored the built-in CSV as Benign, downloaded a PDF and opened Help without external browser requests. The test used a separate port with automatic opening suppressed. To repeat with Chrome and Playwright installed separately, start a disposable session and run `python -m scripts.desktop_check --port 8765` from that test environment. This is a local test, not independent cross-platform validation.
+### Verified desktop release · 29 December 2026
+
+| Platform | Installation evidence |
+| --- | --- |
+| Apple Silicon macOS | A fresh GitHub clone at c375289 downloaded and verified the public detector, runtime, license and Qwen. The full browser test passed. After a fast-forward to ad735e6, the same checkout reused these verified files and passed again on a separate loopback port. |
+| Windows x64 | [Windows Server 2025 hosted runner](https://github.com/imagica14/SentriX-AI/actions/runs/52486067437/job/162372261855) installed from public sources with native CPython 3.11 and Windows llama.cpp. |
+| Ubuntu x86-64 | [Ubuntu 24.04 hosted runner](https://github.com/imagica14/SentriX-AI/actions/runs/52486067437/job/162372262241) installed from public sources with CPython 3.11 and Linux llama.cpp. |
+
+All three ran the same application revision ad735e6. Chrome at 1366 and 390 pixels verified Qwen generation with evidence, the built-in flow classified as Benign, a PDF download and Help. The browser test detected no external page requests. Installation separately contacts public software and model repositories.
+
+The first Mac run enabled normal browser opening. The automated check mocked the operating system opener to verify launch after readiness and the manual URL on failure. Hosted tests used headless Chrome. Desktop window focus, every end-user Windows build and physical phone support were not tested. The previous Ubuntu timeout no longer reproduced after bounded CPU inference and evidence-question validation changes.
+
+To repeat on a disposable running session, install Playwright and Chrome in a separate test environment and run `python -m scripts.desktop_check --port 8765` from the repository. This creates synthetic activity. The launch-dispatch check is `python -m scripts.check_desktop_launch 8765` using the desktop Python environment.

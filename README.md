@@ -1,8 +1,18 @@
 # SentriX-AI
 
-## [Install the full dashboard on your Mac](docs/desktop.md)
+## [Install the full dashboard](docs/desktop.md)
 
-Use the same dashboard, 78-feature network detector, incident workspace, Help Academy, local Qwen Copilot and reports. The [approved detector release](https://github.com/imagica14/SentriX-AI/releases/tag/desktop-2026.12.28) downloads automatically. On Apple Silicon, install Git, Python 3.11 and libomp first. [Prerequisites and troubleshooting](docs/desktop.md).
+Run the 78-feature network detector, investigate a sign-in case, ask local Qwen for a cited follow-up and export a PDF. No cloud account, paid API or separate model folder. First install **Git and Python 3.11**. See [platform prerequisites](docs/desktop.md) for OpenMP and Visual C++.
+
+**Windows x64 · PowerShell**
+
+```powershell
+git clone https://github.com/imagica14/SentriX-AI.git
+cd SentriX-AI
+py -3.11 run_desktop.py
+```
+
+**Apple Silicon macOS or Ubuntu x86-64 · Terminal**
 
 ```sh
 git clone https://github.com/imagica14/SentriX-AI.git
@@ -10,9 +20,17 @@ cd SentriX-AI
 python3.11 run_desktop.py
 ```
 
-The first run downloads local AI and opens [the dashboard](http://127.0.0.1:8765/console#welcome) after startup. Next time run `python3.11 run_desktop.py` from the same folder. [Step-by-step walkthrough, model card and fixes](docs/desktop.md).
+Allow several minutes for the first download. Keep the terminal open. The dashboard opens automatically at [127.0.0.1:8765](http://127.0.0.1:8765/console#welcome). If needed, open that link manually on the same computer. To restart, run just the last command from inside SentriX-AI.
 
-## Separate teaching exercises
+**First investigation** — Start the guided case and open **Copilot**. Ask “What should I check next?” Then try **Ingest & replay → Download synthetic flow → Choose flow CSV** to run a separate real prediction. Export a PDF in **Reports** before closing the app. This research tool can make mistakes.
+
+[Latest release](https://github.com/imagica14/SentriX-AI/releases/latest) · [Install guide and model card](docs/desktop.md) · [Help](docs/screenshots/academy/help.png) · [Copilot](docs/screenshots/academy/copilot.png) · [Reports](docs/screenshots/academy/reports.png)
+
+![SentriX dashboard](docs/screenshots/academy/welcome.png)
+
+[Verified platform results](docs/desktop.md#verified-desktop-release--29-december-2026) · [Windows and Ubuntu checks](https://github.com/imagica14/SentriX-AI/actions/runs/52486067437)
+
+## Optional teaching exercises
 
 **[Try the browser ML + AI lab →](https://imagica14.github.io/SentriX-AI/lab/)**
 
@@ -92,9 +110,9 @@ Use UTF-8, at most 2,000,000 bytes and up to 500 normalized events. Text preview
 | Network CSV | `Timestamp,Source IP,Destination IP,Source Port,Destination Port,Protocol` for contextual records. |
 | Zeek | Tab-separated `#fields` header and data with ts, uid, id.orig_h, id.orig_p, id.resp_h, id.resp_p. HTTP adds method, host and status_code. DNS uses query and rcode_name. Connections use proto, service, duration, orig_bytes, resp_bytes and conn_state. |
 
-**Classifier input is a separate path.** Download the [exact synthetic flow template](http://127.0.0.1:8766/console/flow-template.csv) from the running app. In the private installation, choose **Ingest & replay → Choose flow CSV**. Use the template's 78 headers with numeric values and one conversation per row. The example tests the format and has no true attack label. HTTP logs cannot replace these measurements.
+**Classifier input is a separate path.** Download the [exact synthetic flow template](http://127.0.0.1:8765/console/flow-template.csv) from the running app. In the full desktop installation, choose **Ingest & replay → Choose flow CSV**. Use the template's 78 headers with numeric values and one conversation per row. The example tests the format and has no true attack label. HTTP logs cannot replace these measurements.
 
-The private classifier accepts UTF-8 .csv files with unique nonempty column names, at most 2,000 rows and 256 columns. Keep the complete request below 8 MiB. Every row needs a finite value in a recognized column. Missing features become zero. Invalid values use the batch median then zero. Extra columns and Timestamp are excluded from numeric prediction. Incomplete data can make the result misleading. See the [validator](backend/routers/prediction.py) and [preprocessing](ai_engine/preprocessing/preprocess.py).
+The desktop classifier accepts UTF-8 .csv files with unique nonempty column names, at most 2,000 rows and 256 columns. Keep the complete request below 8 MiB. Every row needs a finite value in a recognized column. Missing features become zero. Invalid values use the batch median then zero. Extra columns and Timestamp are excluded from numeric prediction. Incomplete data can make the result misleading. See the [validator](backend/routers/prediction.py) and [preprocessing](ai_engine/preprocessing/preprocess.py).
 
 A **family** is a broad category. A **prediction** names a more specific possibility. **Confidence** measures the model's preference. **Risk** is a review priority based on evidence and policy. **Unknown** means the observation cannot resolve the question. Check raw evidence before acting.
 
@@ -102,7 +120,7 @@ A **family** is a broad category. A **prediction** names a more specific possibi
 
 ```mermaid
 flowchart TD
-  A[Authorized flow CSV] --> B[Private classifier and specialists]
+  A[Authorized flow CSV] --> B[Desktop classifier and specialists]
   B --> C[Incident]
   D[Log preview] --> E[Selected normalized event]
   E --> F[Evidence timeline and graph]
@@ -117,7 +135,7 @@ flowchart TD
 
 - The native and ONNX profiles matched 13 decision fields on 2,962 retest flows. Family macro F1 was 0.94616 and attack macro F1 was 0.84471. Binary review counted 67 false positives among 499 benign flows and 91 misses among 2,463 attack flows. Training overlap is unknown. These results measure compatibility on a retest, with no independent generalization claim.
 - [Controlled experiments](ai_engine/evaluation/controlled.py) include offline RF, XGBoost, LightGBM and anomaly evaluation. The sequence experiment did not establish an advantage over simpler baselines. Event order does not supply independent incident truth.
-- The private Apple Silicon launcher can use a verified Qwen 2.5 1.5B model through loopback llama.cpp. The model chooses a vetted explanation and generates a verification question. Evidence IDs and uncertainty are supplied by the server. Four synthetic questions took 0.68–0.75 seconds each after loading on one Mac. These checks are small and do not prove general reliability. No logs or model weights are distributed. See [runtime](backend/local_copilot.py) and [synthetic test](scripts/copilot_smoke.py).
+- The full desktop launcher can use a verified Qwen 2.5 1.5B model through loopback llama.cpp. The model chooses a vetted explanation and generates a verification question. Evidence IDs and uncertainty are supplied by the server. Four synthetic questions took 0.68–0.75 seconds each after loading on one Mac. These checks are small and do not prove general reliability. No logs or model weights are distributed. See [runtime](backend/local_copilot.py) and [synthetic test](scripts/copilot_smoke.py).
 - [Model health](docs/screenshots/academy/models.png) displays separate experiments. Different test splits are not directly comparable. Independent incident labels, explanation stability and Linux release validation remain open.
 
 ## Troubleshooting and access
