@@ -1,0 +1,248 @@
+{
+  "before": {
+    "scope": "Synthetic suspicious sign-in progression on pre-existing cases",
+    "tp": 5,
+    "fp": 3,
+    "fn": 2,
+    "tn": 6,
+    "precision": 0.625,
+    "recall": 0.7142857142857143,
+    "cases": [
+      {
+        "case": "coherent",
+        "suspicious": true,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "reordered",
+        "suspicious": true,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "mixed_accounts",
+        "suspicious": true,
+        "linked": false,
+        "unique_events": 5,
+        "timed": true
+      },
+      {
+        "case": "success_before_failures",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "replayed_failure",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 3,
+        "timed": true
+      },
+      {
+        "case": "stale_history",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "tie_at_success",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "shared_gateway",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "different_local_accounts",
+        "suspicious": false,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "username_only",
+        "suspicious": false,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "different_sources_one_host",
+        "suspicious": true,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "same_source_new_host",
+        "suspicious": true,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "missing_time",
+        "suspicious": true,
+        "linked": false,
+        "unique_events": 4,
+        "timed": false
+      },
+      {
+        "case": "distributed_no_shared_context",
+        "suspicious": true,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "owner_corrected_typing",
+        "suspicious": false,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "only_failures",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 3,
+        "timed": true
+      }
+    ]
+  },
+  "after": {
+    "scope": "Synthetic suspicious sign-in progression on pre-existing cases",
+    "tp": 5,
+    "fp": 1,
+    "fn": 2,
+    "tn": 8,
+    "precision": 0.8333333333333334,
+    "recall": 0.7142857142857143,
+    "cases": [
+      {
+        "case": "coherent",
+        "suspicious": true,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "reordered",
+        "suspicious": true,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "mixed_accounts",
+        "suspicious": true,
+        "linked": true,
+        "unique_events": 5,
+        "timed": true
+      },
+      {
+        "case": "success_before_failures",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "replayed_failure",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 3,
+        "timed": true
+      },
+      {
+        "case": "stale_history",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "tie_at_success",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "shared_gateway",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "different_local_accounts",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "username_only",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "different_sources_one_host",
+        "suspicious": true,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "same_source_new_host",
+        "suspicious": true,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "missing_time",
+        "suspicious": true,
+        "linked": false,
+        "unique_events": 4,
+        "timed": false
+      },
+      {
+        "case": "distributed_no_shared_context",
+        "suspicious": true,
+        "linked": false,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "owner_corrected_typing",
+        "suspicious": false,
+        "linked": true,
+        "unique_events": 4,
+        "timed": true
+      },
+      {
+        "case": "only_failures",
+        "suspicious": false,
+        "linked": false,
+        "unique_events": 3,
+        "timed": true
+      }
+    ]
+  }
+}

@@ -42,6 +42,16 @@ def check(port, ai):
             assert response.value.ok, response.value.status
             output=response.value.json()
             assert output["total_records"]==1 and output["results"][0]["predicted_family"]
+            assert output["input_quality"]["incomplete_rows"]==0
+            with p.expect_response(url+"/predict") as sparse:
+                p.set_input_files("#csv",{"name":"sparse.csv","mimeType":"text/csv",
+                                          "buffer":b"Dst Port,Protocol\n443,6\n80,NaN"})
+            assert sparse.value.ok
+            rows=sparse.value.json()["results"]
+            assert [r["input_quality"]["observed"] for r in rows]==[2,1]
+            p.locator("#notice").filter(has_text="2 of 2 flows need an input check").wait_for()
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+            print("PASS sparse flow warning",width)
             visit("reports")
             with p.expect_download() as pdf:
                 p.click("#brief")

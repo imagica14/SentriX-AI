@@ -91,6 +91,24 @@ def entity_summary(db, category, identity, now):
                 suspicious_count=counts[3], related_cases=cases)
 
 
+def corroborated_successes(db, participants, failures):
+    """A reused username alone cannot establish the same sign-in context."""
+    refs = [row["ref"] for row in participants]
+    context = {ref: set() for ref in refs}
+    for offset in range(0,len(refs),400):
+        batch=refs[offset:offset+400]
+        placeholders=",".join("?" for _ in batch)
+        for ref, category, value in db.execute(
+                "SELECT ref,category,identity FROM observation_entities "
+                "WHERE category IN ('hostname','source_ip') AND ref IN ("+placeholders+")",batch):
+            if value.casefold() not in {"unknown","n/a","none","localhost","0.0.0.0","::","127.0.0.1","::1"}:
+                context[ref].add((category,value))
+    support=Counter(key for row in failures for key in context[row["ref"]])
+    return [r["ref"] for r in participants
+            if r["kind"]=="authentication_success" and r["observed"]>failures[-1]["observed"]
+            and any(support[key]>=3 for key in context[r["ref"]])]
+
+
 def investigate(ref):
     with closing(get_connection()) as db:
         setup(db)
@@ -149,7 +167,6 @@ def investigate(ref):
                 alternative="Stale credentials or typing errors"))
             finding["shared"].append(category)
             if category=="username":
-                finding["subsequent_success"]=[r["ref"] for r in participants
-                    if r["kind"]=="authentication_success" and r["observed"]>failures[-1]["observed"]]
+                finding["subsequent_success"]=corroborated_successes(db,participants,failures)
         result["findings"]=list(findings.values())
         return result

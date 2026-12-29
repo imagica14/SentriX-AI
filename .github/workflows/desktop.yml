@@ -38,4 +38,10 @@ jobs:
           else
             .sentrix-onnx/desktop-env/bin/python -m scripts.check_desktop_launch 8765
           fi
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            .sentrix-onnx/desktop-env/Scripts/python.exe -c "from ai_engine.tests.test_incident_benchmark import test_synthetic_incidents as check; check()"
+          else
+            .sentrix-onnx/desktop-env/bin/python -c "from ai_engine.tests.test_incident_benchmark import test_synthetic_incidents as check; check()"
+          fi
+          echo "PASS synthetic incident regression"
           python -m scripts.desktop_check --port 8765

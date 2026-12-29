@@ -109,6 +109,10 @@ function displayEvidence(c){
  put("xai","");
  if(c.model_evidence){
   const x=c.model_evidence;
+  if(x.input_quality?.needs_check){
+   const q=x.input_quality;
+   add($("xai"),"p",q.observed+" of "+q.expected+" measurements supplied. "+q.warning);
+  }
   add($("xai"),"small",x.scope+" · "+human(x.method));
   if(x.verified){
    add($("xai"),"p",x.scope+" score verified · "+x.units+". Signed effects explain this stage only.");
@@ -136,7 +140,7 @@ async function show(id){
  put("sensitivity","Holding all other policy points fixed");
  for(const [factor,band] of Object.entries(c.triage.without))add($("sensitivity"),"div","Without "+factor+" → "+band);
  put("related","");
- if(c.story.success_refs.length)add($("related"),"p",c.story.limitation);
+ if(c.findings?.length || c.story.success_refs.length)add($("related"),"p",c.story.limitation);
  for(const prior of c.related_cases)add($("related"),"button","Related #"+prior.id+" · "+prior.predicted_attack,()=>show(prior.id));
  if(c.entities.length){
   const details=add($("related"),"details","");
@@ -213,7 +217,7 @@ $("csv").onchange=()=>run(async()=>{
  const data=new FormData();data.append("file",$("csv").files[0]);$("csv").value="";
  const output=await api("/predict","POST",data);
  await refresh(output.results.find(r=>r.incident?.incident_id)?.incident.incident_id);
- put("notice",output.total_records+" records analyzed · "+output.incidents_created+" new incidents");
+ put("notice",output.total_records+" records analyzed · "+output.incidents_created+" new incidents"+(output.input_quality?.warning?" · "+output.input_quality.warning:""));
 });
 $("snapshot").onclick=()=>run(async()=>{
  const id=current.incident_id;

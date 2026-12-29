@@ -86,8 +86,19 @@ async def predict_csv(
     if df.empty or not len(features) or df.columns.has_duplicates:
         raise HTTPException(422, "Provide rows with recognized, unique flow features.")
     numeric = df[features].apply(pd.to_numeric, errors="coerce")
-    if not np.isfinite(numeric).any(axis=1).all():
+    observed = np.isfinite(numeric).sum(axis=1).to_numpy()
+    if not observed.all():
         raise HTTPException(422, "Each row needs at least one finite flow value.")
+
+    expected = len(EXPECTED_FEATURES)
+    missing = [name for name in EXPECTED_FEATURES if name not in features]
+    incomplete = int((observed < expected).sum())
+    caution = ("Missing or invalid measurements were filled using this batch’s median or zero. "
+               "Check the original flow before relying on the score, even if confidence is high.")
+    quality = dict(expected=expected, missing_columns=missing,
+                   ignored_columns=len(df.columns)-len(features),
+                   incomplete_rows=incomplete,
+                   warning=f"{incomplete} of {len(df)} flows need an input check. {caution}" if incomplete else None)
 
     # Run SentriX-AI prediction
     # ----------------------------------------------
@@ -126,7 +137,12 @@ async def predict_csv(
     existing_incidents = 0
 
 
-    for index, row in results.iterrows():
+    for position, (index, row) in enumerate(results.iterrows()):
+        count = int(observed[position])
+        input_check = dict(observed=count, expected=expected,
+                           missing=len(missing), invalid=len(features)-count,
+                           needs_check=count < expected,
+                           warning=caution if count < expected else None)
 
         explanation = row.get(
             "Explanation",
@@ -141,6 +157,7 @@ async def predict_csv(
         distribution = row["Stage1_Probabilities"]
         winner, runner = sorted(distribution, key=distribution.get, reverse=True)[:2]
         evidence = dict(
+            input_quality=input_check,
             scope="family" if not row["Stage2_Executed"] else "specialist",
             family=winner, family_score=distribution[winner],
             alternative=runner, alternative_score=distribution[runner],
@@ -213,6 +230,7 @@ async def predict_csv(
         prediction_results.append({
 
             "record_id": int(index),
+            "input_quality": input_check,
             "model_evidence": evidence,
             "attack_candidates": mapping(row["Predicted_Family"], row["Predicted_Attack"]),
 
@@ -291,6 +309,7 @@ async def predict_csv(
     return {
 
         "system": "SentriX-AI",
+        "input_quality": quality,
 
         "total_records":
             total_records,

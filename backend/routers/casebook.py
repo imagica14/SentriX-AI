@@ -127,9 +127,9 @@ def report(incident_id: int, criticality: int = 1):
             timeline[row["ref"]] = dict(row, linked=row["ref"] in links)
         for item in context["findings"]:
             findings[tuple(item["evidence"])] = item
-    # Keep the fullest cluster when several linked events share the same failures.
+    # A broader gateway cluster must never erase a corroborated user sequence.
     findings = {refs:item for refs,item in findings.items()
-                if not any(set(refs)<set(other) for other in findings)}
+                if item["subsequent_success"] or not any(set(refs)<set(other) for other in findings)}
     progression = sorted({ref for item in findings.values() for ref in item["subsequent_success"]})
     reviewed = [r["id"] for r in related.values() if r["same_label"] and r["status"]=="RESOLVED"]
     triage=prioritize(incident,findings,indicators,novelty,criticality,progression,reviewed)
@@ -137,7 +137,10 @@ def report(incident_id: int, criticality: int = 1):
                  if progression else "Repeated failures share a user, host or source address."
                  if findings else "No supported sequence in the linked evidence.",
                  success_refs=progression, historical_refs=reviewed,
-                 limitation="Account takeover and later attack stages are unconfirmed.")
+                 limitation=("A shared account and host or source address do not prove who signed in. "
+                             "Check with the account owner before escalating." if progression else
+                             "A username alone cannot connect a sign-in to these failures. "
+                             "Check timestamps, host and source address. Missing evidence can hide a connection."))
     for entry in history:
         if entry["action"] == "assessment":
             entry["assessment"] = json.loads(entry.pop("notes"))

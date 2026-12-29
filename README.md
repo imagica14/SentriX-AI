@@ -30,6 +30,8 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 
 [Verified platform results](docs/desktop.md#verified-desktop-release--29-december-2026) · [Windows and Ubuntu checks](https://github.com/imagica14/SentriX-AI/actions/runs/52486067437)
 
+[Input warnings, sign-in evidence and validation roadmap](docs/incident-quality.md)
+
 ## Optional teaching exercises
 
 **[Try the browser ML + AI lab →](https://imagica14.github.io/SentriX-AI/lab/)**
