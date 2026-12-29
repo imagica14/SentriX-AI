@@ -117,3 +117,7 @@ All three ran the same application revision ad735e6. Chrome at 1366 and 390 pixe
 The first Mac run enabled normal browser opening. The automated check mocked the operating system opener to verify launch after readiness and the manual URL on failure. Hosted tests used headless Chrome. Desktop window focus, every end-user Windows build and physical phone support were not tested. The previous Ubuntu timeout no longer reproduced after bounded CPU inference and evidence-question validation changes.
 
 To repeat on a disposable running session, install Playwright and Chrome in a separate test environment and run `python -m scripts.desktop_check --port 8765` from the repository. This creates synthetic activity. The launch-dispatch check is `python -m scripts.check_desktop_launch 8765` using the desktop Python environment.
+
+### Check a result before acting
+
+Search **Help Academy** for **trust a prediction**. If measurements are missing, compare the upload with the flow template and re-export the original data. In **Model health**, expand **How reliable is this score?** for the limits of research testing. In an incident, open **How do I verify this alert?** and corroborate the device and time with a separate record. Keep unresolved cases under review. These checks leave scoring and the model pack unchanged.

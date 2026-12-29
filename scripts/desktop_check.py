@@ -57,6 +57,18 @@ def check(port, ai):
                 p.click("#brief")
             assert pdf.value.path().read_bytes().startswith(b"%PDF")
             visit("help")
+            p.fill("#findHelp", "trust a prediction")
+            topic = p.locator("#lessons > :visible").filter(has_text="Can I trust a prediction?")
+            topic.locator("summary").click()
+            topic.get_by_text("For an input warning", exact=False).wait_for()
+            topic.locator("button").click()
+            for selector, phrase in [("#validation","Still unknown"), ("#verifyCase","separate sign-in")]:
+                if selector == "#verifyCase":
+                    p.goto(url+"/console#cases")
+                p.locator(selector+" summary").focus()
+                p.keyboard.press("Enter")
+                p.locator(selector).get_by_text(phrase, exact=False).first.wait_for()
+                assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
             assert not external
             print("PASS",width,"Qwen",ai,"family",output["results"][0]["predicted_family"],"PDF, help, zero external browser requests")
             p.close()
