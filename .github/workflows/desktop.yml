@@ -4,7 +4,14 @@ permissions:
   contents: read
 jobs:
   desktop:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 14
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -15,8 +22,9 @@ jobs:
           python-version: '3.11'
       - name: Install from public release and exercise Chrome
         run: |
+          export PYTHONUTF8=1
           python -m pip install playwright==1.56.0
-          SENTRIX_NO_BROWSER=1 python3.11 run_desktop.py &
+          SENTRIX_NO_BROWSER=1 python run_desktop.py &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in {1..360}; do

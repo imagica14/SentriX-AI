@@ -22,7 +22,9 @@ def runtime_asset():
         return "llama-b13743-bin-macos-arm64.tar.gz",ARCHIVE
     if system==("Linux","x86_64"):
         return "llama-b13743-bin-ubuntu-x64.tar.gz","910db3430bca5f117d9e559f05e361923911def07921426b2fb33f7c6d02b568"
-    raise OSError("Use Apple Silicon or Ubuntu x86-64 for local Qwen")
+    if system==("Windows","amd64"):
+        return "llama-b13743-bin-win-cpu-x64.zip","d354478ffd7e390a97d56469e6d039cb6a3f83fee4152f612cd6c8afb0f153cb"
+    raise OSError("Use Apple Silicon, Windows x64 or Ubuntu x86-64 for local Qwen")
 
 
 _session = None
@@ -46,20 +48,29 @@ def managed():
             archive = ROOT / "runtime.tgz"
             if os.getenv("SENTRIX_MODE") == "local" and verified(model, MODEL) and verified(archive, runtime_asset()[1]):
                 # Extract the pinned distribution for this session only.
-                subprocess.run(["/usr/bin/tar", "-xzf", str(archive), "-C", folder], check=True, timeout=15)
-                exe = Path(folder)/"llama-b13743/llama-server"
+                if os.name=="nt":
+                    import zipfile
+                    with zipfile.ZipFile(archive) as z:
+                        z.extractall(folder)
+                    exe, = Path(folder).rglob("llama-server.exe")
+                    env = {k:os.environ[k] for k in ("SystemRoot","WINDIR","TEMP","TMP") if k in os.environ}
+                    env["PATH"]=str(exe.parent)+os.pathsep+str(Path(env["SystemRoot"])/"System32")
+                else:
+                    subprocess.run(["/usr/bin/tar", "-xzf", str(archive), "-C", folder], check=True, timeout=30)
+                    exe = Path(folder)/"llama-b13743/llama-server"
+                    env = {"HOME":folder,"PATH":"/usr/bin:/bin","LD_LIBRARY_PATH":str(exe.parent)}
                 key = secrets.token_hex(32)
                 auth = Path(folder)/"session"
-                auth.write_text(key+"\n")
+                auth.write_bytes((key+"\n").encode())
                 with socket.socket() as probe:
                     probe.bind(("127.0.0.1", 0))
                     port = probe.getsockname()[1]
                 process = subprocess.Popen([str(exe),"-m",str(model),"--offline","--host","127.0.0.1",
                     "--port",str(port),"--api-key-file",str(auth),"--no-webui","--no-agent","--no-slots",
                     "--no-ui-mcp-proxy","--no-cache-prompt","--no-mmproj","--log-disable","-c","2048",
-                    "-t","3","-np","1","-n","110"], cwd=folder, env={"HOME":folder,"PATH":"/usr/bin:/bin","LD_LIBRARY_PATH":str(exe.parent)},
+                    "-t","3","-np","1","-n","110"], cwd=folder, env=env,
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                for _ in range(100):
+                for _ in range(240):
                     if process.poll() is not None:
                         break
                     client = http.client.HTTPConnection("127.0.0.1",port,timeout=.5)
@@ -95,7 +106,7 @@ def generate(question, facts):
     session = _session
     if not session or os.getenv("SENTRIX_MODE") != "local" or session[0].poll() is not None or not _gate.acquire(False):
         return None
-    client = http.client.HTTPConnection("127.0.0.1",session[1],timeout=12)
+    client = http.client.HTTPConnection("127.0.0.1",session[1],timeout=60)
     try:
         schema = {"type":"object","properties":{"key":{"type":"string","enum":list(facts)},
                   "followup":{"type":"string","pattern":"^(Can|Is|Was|Did|Do|What|Which) [A-Za-z ,'-]{5,118}[?]$"}},"required":["key","followup"],"additionalProperties":False}

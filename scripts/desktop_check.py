@@ -26,7 +26,7 @@ def check(port, ai):
                 visit("copilot")
                 p.fill("#query","What should I check next?")
                 p.click("#ask")
-                p.locator("#dialogue").filter(has_text="Suggested question").wait_for()
+                p.locator("#dialogue").filter(has_text="Suggested question").wait_for(timeout=75000)
                 answer=p.inner_text("#dialogue")
                 assert "Qwen" in answer and "Evidence ·" in answer
             visit("ingest")
