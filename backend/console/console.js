@@ -65,6 +65,8 @@ async function refresh(id=current?.incident_id){
  cases=data.cases;overview(data);
  comparison(data.comparison);
  put("mode",(data.synthetic?"Synthetic replay · temporary data":"Case data · "+data.role)+(data.profile==="onnx"?" · ONNX candidate":""));
+ $("tryFlow").hidden=data.role==="viewer" || data.reviewer || data.replay_only;
+ if(!$("tryFlow").hidden)put("flowHint","To try real scoring, download the synthetic flow above and choose that CSV below. It is separate from the guided sign-in case. Use only authorized files. Uploads can create incidents. Limit 2,000 rows and 8 MiB.");
  $("completeOption").hidden=data.role==="viewer" || data.reviewer || data.replay_only;
  $("sourceOptions").hidden=$("attach").hidden=$("actions").hidden=$("upload").hidden=data.role==="viewer";
  $("reviewSample").hidden=!data.reviewer;
@@ -217,12 +219,59 @@ $("sampleRun").onclick=()=>run(async()=>{
  }catch(error){put("sampleResult","Sample unavailable. "+error.message)}
  finally{button.disabled=false}
 });
+function displayFlows(output){
+ const rows=output.results;
+ const picker=$("flowChoice");
+ const family=row=>row.predicted_family==="Infilteration"?"Infiltration":human(row.predicted_family);
+ picker.replaceChildren();
+ $("flowPicker").hidden=rows.length===1;
+ if(rows.length>1)rows.forEach((r,i)=>picker.add(new Option(
+  (i+1)+" · "+family(r)+(r.input_quality?.needs_check?" · Check inputs":r.review_required?" · Review":""),String(i))));
+ put("flowTotals",rows.length+" scored · "+output.benign_records+" benign · "+output.review_required+" marked for review · "+output.incidents_created+" new incidents");
+ function inspect(){
+  const index=Number(picker.value)||0;
+  const row=rows[index], id=row.incident?.incident_id, q=row.input_quality;
+  const benign=row.predicted_family==="Benign";
+  put("flowHeading","Record "+(index+1)+" · "+family(row));
+  put("flowScore","Family confidence "+percent(row.stage1_confidence)+" · Risk "+human(row.risk_level));
+  put("flowMeaning",(benign?"The model favored Benign, but it can still miss threats. ":
+    "Possible attack: "+human(row.predicted_attack)+". Verify it against the original activity. ")+
+    "Confidence measures the model’s preference for a category, not the chance of harm.");
+  const warning=[q?.needs_check?q.observed+" of "+q.expected+" measurements supplied. "+q.warning:"",
+    row.review_required?"The model flagged uncertainty. Check the source and timing before deciding.":""].filter(Boolean).join(" ");
+  $("flowWarning").hidden=!warning;put("flowWarning",warning);
+  put("flowLink",id?"This record links to incident #"+id+". Review its evidence before exporting a case report.":
+   "No incident is linked to this record. Any open case and its report are separate.");
+  const demo=synthetic&&cases.some(c=>c.id===3);
+  put("flowAction",id?"Investigate #"+id+" →":q?.needs_check?"Check file format →":demo?"Try the separate guided case →":"See model health →");
+  $("flowAction").onclick=()=>run(async()=>{
+   if(id){await show(id);if(current?.incident_id===id)navigate("evidence")}
+   else if(q?.needs_check)navigate("help");
+   else if(demo)await startTour();
+   else navigate("models");
+  });
+ }
+ picker.onchange=inspect;
+ inspect();
+ $("flowResult").hidden=false;
+ $("quick").hidden=true;
+ if(view==="ingest")$("flowResult").focus();
+}
 $("csv").onchange=()=>run(async()=>{
  if(!$("csv").files.length)return;
  const data=new FormData();data.append("file",$("csv").files[0]);$("csv").value="";
- const output=await api($("requireComplete").checked?"/predict?require_complete=true":"/predict","POST",data);
- await refresh(output.results.find(r=>r.incident?.incident_id)?.incident.incident_id);
- put("notice",output.total_records+" records analyzed · "+output.incidents_created+" new incidents"+(output.input_quality?.warning?" · "+output.input_quality.warning:""));
+ $("csv").disabled=true;
+ $("flowResult").hidden=true;
+ $("quick").hidden=false;
+ put("notice","Checking the upload…");
+ try{
+  const output=await api($("requireComplete").checked?"/predict?require_complete=true":"/predict","POST",data);
+  const n=output.total_records;
+  put("notice",n+(n===1?" record":" records")+" analyzed · "+output.incidents_created+" new incidents"+(output.input_quality?.warning?" · "+output.input_quality.warning:""));
+  displayFlows(output);
+  try{await refresh(output.results.find(r=>r.incident?.incident_id)?.incident.incident_id)}
+  catch{put("notice","Scoring finished. Case refresh failed. Reload the case list before acting.")}
+ }finally{$("csv").disabled=false}
 });
 $("snapshot").onclick=()=>run(async()=>{
  const id=current.incident_id;

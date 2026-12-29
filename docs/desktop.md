@@ -51,6 +51,14 @@ python3.11 run_desktop.py
 
 [Ingest screenshot](screenshots/academy/ingest.png) · [Cases](screenshots/academy/cases.png) · [Copilot](screenshots/academy/copilot.png) · [Reports](screenshots/academy/reports.png)
 
+## Understand your result
+
+On **Start here**, choose **Try the network detector** to score a CSV. Download the synthetic example and upload it unchanged to exercise the real model. The example has no verified attack label. **Start guided case** opens a separate simulated investigation.
+
+After scoring, look under **Latest upload**. For batches, choose a record to see its predicted family, confidence, risk and any input or review warnings. Benign can still come with a review warning. Confidence describes which category the model favors. It cannot tell you whether a device is safe.
+
+If an incident is linked, choose **Investigate** to open that case. Otherwise the case already open, its Copilot answers and its PDF are separate from the flow. The result panel is temporary and clears on a new upload or page reload.
+
 ## Check a CSV before scoring
 
 In **Ingest & replay**, turn on **Require all 78 measurements** before choosing the CSV. If a required column or numeric measurement is missing, the whole batch stops before scoring or creating incidents. Correct the original export using the named fields and record number (counting from 1 after the header), then upload it again. A rejected upload has no prediction. Never fill a gap with a guessed value just to pass this check.

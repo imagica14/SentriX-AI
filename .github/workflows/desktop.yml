@@ -46,3 +46,4 @@ jobs:
           echo "PASS synthetic incident regression"
           python -m scripts.desktop_check --port 18778
           python -m scripts.check_complete_browser 18778
+          python -m scripts.flow_walkthrough 18778
