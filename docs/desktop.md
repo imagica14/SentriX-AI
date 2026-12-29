@@ -75,6 +75,12 @@ Sujal Chaturvedi (imagica14) confirms he trained the original four models and en
 
 ### Verified desktop release · 29 December 2026
 
+The quality revision adds incomplete-flow warnings and corroborated sign-in links. The Apple Silicon desktop check and [Ubuntu and Windows checks](https://github.com/imagica14/SentriX-AI/actions/runs/52489363836) passed on application revision `2c6135d`. In [16 synthetic scenarios](incident-quality.md), false links fell from three to one while five of seven suspicious cases were linked. The same fixtures informed the change. This is regression evidence only.
+
+A new clone gets public main. For future tested changes, stop the app and run `git pull --ff-only origin main` from a clean main checkout, then restart using the command above. Private work in progress is excluded.
+
+#### Earlier desktop baseline
+
 | Platform | Installation evidence |
 | --- | --- |
 | Apple Silicon macOS | A fresh GitHub clone at c375289 downloaded and verified the public detector, runtime, license and Qwen. The full browser test passed. After a fast-forward to ad735e6, the same checkout reused these verified files and passed again on a separate loopback port. |
