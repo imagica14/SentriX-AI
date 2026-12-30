@@ -88,6 +88,30 @@ progress,input[type=range]{width:100%;accent-color:var(--cyan)}progress{height:1
 #flowResult p{margin:8px 0}
 #flowAction{margin-top:10px}
 #flowWarning{color:#ffd399}
+
+@media screen{
+body{background:radial-gradient(ellipse at 85% 0,#211c40,transparent 48rem),#090b14}
+article{border-radius:20px;background:linear-gradient(145deg,#151b30ed,#101424f5);border-color:#343951}
+h1,h2,h3{letter-spacing:-.028em;text-wrap:balance}
+.intro{background:radial-gradient(ellipse at 92% 0,#51389e80,transparent 55%),linear-gradient(132deg,#171b32,#0e1222);border-color:#484369}
+.intro h2{font-size:clamp(32px,5vw,78px);line-height:1.06;margin:20px 0;letter-spacing:-.05em}
+.intro p{line-height:1.55;max-width:51ch;text-wrap:pretty}
+.journey{margin-top:28px}
+.journey b{border-radius:14px;background:#201e39;color:#d9ccff;border-color:#7666b2}
+.nav button[aria-current=page]{background:linear-gradient(105deg,#373163,#19283e);box-shadow:inset 3px 0 #ab9aff;color:#f6f5ff}
+:is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid #95edff;outline-offset:3px}
+}
+@media screen and (forced-colors:none){
+@supports(background-clip:text){.intro em{background:linear-gradient(100deg,#83efff 15%,#c3acff 85%);background-clip:text;color:transparent}}
+}
+@media(max-width:600px){.intro .row button{width:100%;min-height:46px}.intro h2{font-size:clamp(27px,8vw,36px)}}
+@media(prefers-reduced-motion:no-preference){
+.viewIn{animation:caseEnter .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes caseEnter{from{opacity:.45;transform:translateY(7px)}to{opacity:1;transform:none}}
+button,#status{transition:background-color .18s,color .18s,border-color .18s,box-shadow .2s,transform .18s}
+@media(hover:hover){button.primary:enabled:hover{transform:translateY(-2px);box-shadow:0 7px 22px #62dbff38}.nav button:enabled:hover{transform:translateX(2px)}}
+button:enabled:active{transform:scale(.98)}
+}
 </style>
 <header><button id="menu" aria-expanded="true" aria-controls="rail" aria-label="Toggle navigation">☰</button><div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64" fill="none"><path d="M32 3 58 17 54 43 32 61 10 43 6 17Z" fill="#102844" stroke="#4774a4" stroke-width="2"/><path d="M48 16H27L16 27 39 37 28 48H16" stroke="#58f3eb" stroke-width="6" stroke-linejoin="round"/><path d="M49 22 39 32 50 44M26 19 34 27M26 41 32 35" stroke="#ba9aff" stroke-width="5"/><circle cx="39" cy="32" r="4" fill="white"/></svg><span>Sentri<b>X</b></span></div><span class="spacer"></span><span id="mode">Checking case source…</span><button id="refresh" title="Reload the latest cases and model results">↻ Refresh</button></header>
 <div class="shell"><aside id="rail"><nav class="nav" aria-label="Workspace"><div class="navlabel">Workspace</div><button data-nav="welcome"><svg aria-hidden="true" viewBox="0 0 64 64" fill="none"><path d="M32 3 58 17 54 43 32 61 10 43 6 17Z" fill="#102844" stroke="#4774a4" stroke-width="2"/><path d="M48 16H27L16 27 39 37 28 48H16" stroke="#58f3eb" stroke-width="6" stroke-linejoin="round"/><path d="M49 22 39 32 50 44M26 19 34 27M26 41 32 35" stroke="#ba9aff" stroke-width="5"/><circle cx="39" cy="32" r="4" fill="white"/></svg>Start here</button><button data-nav="home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button><button data-nav="ingest"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>Ingest & replay</button><button data-nav="cases"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 7h7l2 2h9v11H3zM3 7V4h6l2 3"/></svg>Incidents</button><button data-nav="evidence"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 6l12 5-12 7M3 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg>Evidence & ATT&CK</button><button data-nav="models"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Model health</button><button data-nav="reports"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 3h10l4 4v14H5zM9 11h6M9 15h6M14 3v5h5"/></svg>Reports</button><button data-nav="copilot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 4H22V18H9L3 22V4M7 9H17M7 13H13"/></svg>Copilot</button><button data-nav="help"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 2m0 2v2"/></svg>Help Academy</button><div class="navfooter"><div class="label">Selected case</div><div id="activeCase">None</div><p id="access"></p><button id="tour" hidden>Restart guide</button></div></nav></aside>
@@ -107,9 +131,9 @@ progress,input[type=range]{width:100%;accent-color:var(--cyan)}progress{height:1
 <p role="status" id="hits"></p><div id="lessons"></div></section>
 <section id="welcome" data-section="welcome">
 <div class="intro">
-<div class="eyebrow">SentriX / A guided investigation</div>
+<div class="eyebrow">Guided investigation · Synthetic case</div>
 <h2>Turn warnings into<br><em>clear decisions.</em></h2>
-<p>SentriX checks network traffic and helps you investigate alerts. Follow a simulated sign-in case, or run the detector on a sample network flow.</p>
+<p>Four failed sign-ins. Then a success. Follow the clues in a simulated case, or try the trained detector on a sample network flow.</p>
 <div class="row"><button class="primary" id="launch" disabled>Checking cases…</button><button id="tryFlow" hidden data-go="ingest">Try the network detector</button><button data-go="home">Explore overview</button></div>
 <div class="journey" aria-label="Illustrative investigation steps"><div><b>01</b><strong>Ingest</strong><span>Read sign-in records</span></div><div><b>02</b><strong>Detect</strong><span>Spot four failures</span></div><div><b>03</b><strong>Correlate</strong><span>Find a later success</span></div><div><b>04</b><strong>Investigate</strong><span>Check who signed in</span></div><div><b>05</b><strong>Respond</strong><span>Record your decision</span></div></div>
 <small>Illustration only · A successful sign-in after four failures might be the owner correcting a typo. It does not prove a break-in.</small></div></section>
