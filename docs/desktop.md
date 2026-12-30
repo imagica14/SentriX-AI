@@ -131,3 +131,7 @@ Each desktop launch has its own temporary database. Tabs on one port share data,
 Desktop admits four simultaneous write requests per process. A fifth receives HTTP 429. Wait at least two seconds before retrying. Incomplete request bodies have a 15-second receive budget. A disconnect while uploading releases capacity. Once processing starts, a client timeout may still leave a committed change. Model execution has no new hard deadline.
 
 **Local verification.** On two disposable Apple Silicon launches (one with --no-ai), python -m scripts.workspace_check 18841 18842 exercised 12 same-key requests with four workers, one entry, conflicting changes rejected, separate case and database histories, a legacy save, four unfinished uploads, fifth-write rejection, reads, disconnect and timeout recovery. Use only fresh disposable instances for this test. Browser checks at 1366 and 390 pixels simulated a lost response after commit and verified one note after retry. This bounded check does not establish sustained throughput.
+
+### Desktop R7 interface changes
+
+The welcome screen now identifies the synthetic case up front. Choose **Start guided case** to investigate simulated sign-ins or **Try the network detector** to score a flow. The revised console adds stronger keyboard focus, larger mobile welcome buttons and short page transitions that respect reduced motion. Earlier screenshots show the previous styling. The trained models, file limits and local workspace behavior are unchanged.

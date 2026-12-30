@@ -22,6 +22,12 @@ def check(port):
             page.goto(base+"/console#welcome")
             expect(page.locator("#tryFlow")).to_be_visible()
             fits()
+            expect(page.locator("#launch")).to_be_enabled()
+            page.focus("#launch")
+            page.keyboard.press("Tab")
+            expect(page.locator("#tryFlow")).to_be_focused()
+            expect(page.locator("#tryFlow")).to_have_css("outline-style", "solid")
+            assert page.locator("#welcome").evaluate("e=>e.getAnimations({subtree:true}).length===0")
             page.locator("#tryFlow").press("Enter")
             with page.expect_download() as dl:
                 page.locator("#ingest a[download]").click()
