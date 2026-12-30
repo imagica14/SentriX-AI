@@ -34,7 +34,21 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 
 ![SentriX dashboard](docs/screenshots/academy/welcome.png)
 
-[Verified platform results](docs/desktop.md#verified-desktop-release--29-december-2026) · [Windows and Ubuntu checks](https://github.com/imagica14/SentriX-AI/actions/runs/52489363836)
+[Verified platform results](docs/desktop.md#verified-desktop-release--29-december-2026) · [R6 Windows and Ubuntu checks](https://github.com/imagica14/SentriX-AI/actions/runs/52567951158)
+
+## Release status and deployment roadmap
+
+**Available now — [Desktop R6](https://github.com/imagica14/SentriX-AI/releases/tag/desktop-2026.12.29-r6).** Install it locally without an account. R6 keeps the same trained models and improves upload handling and note retries. Desktop testing covered Apple Silicon macOS, Windows x64 and Ubuntu x64. The local regression suite passed 98 tests. These checks cover software behavior. Detector accuracy on independent traffic remains unverified.
+
+**Private prototype — local testing only.** Using synthetic cases and a local sign-in provider, we tested separate PostgreSQL workspaces, evidence-grounded analysis, saving selected findings and PDF export. We also checked access restrictions, session revocation and backup restoration. The desktop installer still runs entirely as an account-free workspace.
+
+**When can I use a hosted version?** There is no launch date yet. The next deployment would be restricted staging. A public beta depends on completing these checks.
+
+- [ ] Build and scan the Linux container and verify enforced CPU, memory and process limits.
+- [ ] Verify sign-in, logout and workspace isolation with a real identity provider.
+- [ ] Run a restricted staging trial with synthetic cases. Verify monitoring, data retention and deletion, restore and rollback.
+- [ ] Evaluate the frozen detector on independently labeled flows with matching measurement definitions. Publish false alerts and missed detections.
+- [ ] Review the staging results, privacy safeguards and known limitations before opening a public hosted beta.
 
 [Input warnings, sign-in evidence and validation roadmap](docs/incident-quality.md)
 
