@@ -34,11 +34,11 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 
 ![SentriX dashboard](docs/screenshots/academy/welcome.png)
 
-[Verified platform results](docs/desktop.md#verified-desktop-release--29-december-2026) · [R6 Windows and Ubuntu checks](https://github.com/imagica14/SentriX-AI/actions/runs/52567951158)
+[Verified platform results](docs/desktop.md#verified-desktop-release--29-december-2026) · [R7 Windows and Ubuntu checks](https://github.com/imagica14/SentriX-AI/actions/runs/52815262120)
 
 ## Release status and deployment roadmap
 
-**Available now — [Desktop R6](https://github.com/imagica14/SentriX-AI/releases/tag/desktop-2026.12.29-r6).** Install it locally without an account. R6 keeps the same trained models and improves upload handling and note retries. Desktop testing covered Apple Silicon macOS, Windows x64 and Ubuntu x64. The local regression suite passed 98 tests. These checks cover software behavior. Detector accuracy on independent traffic remains unverified.
+**Available now — [Desktop R7](https://github.com/imagica14/SentriX-AI/releases/tag/desktop-2026.12.31-r7).** Install it locally without an account. R7 separates the guided sign-in case from trained network detection on the welcome screen. It keeps R6’s models, upload limits and retry protections. Desktop testing covered Apple Silicon macOS, Windows x64 and Ubuntu x64. R6 passed 98 local regression tests. R7 adds keyboard and reduced-motion checks at desktop and mobile widths. These checks cover software behavior. Detector accuracy on independent traffic remains unverified.
 
 **Private prototype — local testing only.** Using synthetic cases and a local sign-in provider, we tested separate PostgreSQL workspaces, evidence-grounded analysis, saving selected findings and PDF export. We also checked access restrictions, session revocation and backup restoration. The desktop installer still runs entirely as an account-free workspace.
 
@@ -61,7 +61,7 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 5. **Reports** gives you a short PDF or detailed JSON history. Keep exports private. **Overview** shows saved cases. **Model health** explains historical tests and any available batch trends. A change in the predicted mix does not establish an attack.
 6. Open **Help Academy** from the sidebar or the mobile menu. Search for a format or an error. Expand Instructions and example, then download a synthetic sample.
 
-[Mobile](docs/screenshots/academy/mobile.png) · [Overview](docs/screenshots/academy/home.png) · [Copilot](docs/screenshots/academy/copilot.png) · [Reports](docs/screenshots/academy/reports.png)
+[R7 welcome in optional replay mode](docs/screenshots/r7/welcome.png) · [Earlier mobile layout](docs/screenshots/academy/mobile.png) · [Overview](docs/screenshots/academy/home.png) · [Copilot](docs/screenshots/academy/copilot.png) · [Reports](docs/screenshots/academy/reports.png)
 
 ![Investigation workspace](docs/screenshots/academy/evidence.png)
 

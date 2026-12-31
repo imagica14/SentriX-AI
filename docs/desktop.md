@@ -134,4 +134,9 @@ Desktop admits four simultaneous write requests per process. A fifth receives HT
 
 ### Desktop R7 interface changes
 
-The welcome screen now identifies the synthetic case up front. Choose **Start guided case** to investigate simulated sign-ins or **Try the network detector** to score a flow. The revised console adds stronger keyboard focus, larger mobile welcome buttons and short page transitions that respect reduced motion. Earlier screenshots show the previous styling. The trained models, file limits and local workspace behavior are unchanged.
+The welcome screen now identifies the synthetic case up front. Choose **Start guided case** to investigate simulated sign-ins or **Try the network detector** to score a flow. The revised console adds stronger keyboard focus, larger mobile welcome buttons and short page transitions that respect reduced motion. The Academy screenshots show the earlier layout. The trained models, file limits and local workspace behavior are unchanged.
+
+
+[Windows and Ubuntu acceptance checks](https://github.com/imagica14/SentriX-AI/actions/runs/52815262120) passed for `809d6f8`. They exercised the full installer and tested keyboard focus and reduced motion in Chrome at 1366 and 390 pixels. The Mac welcome screen was checked with Qwen disabled for this run.
+
+[See the R7 styling in the optional replay](screenshots/r7/welcome.png). This capture uses synthetic records and hides the detector button. Use the full installer above to access trained inference. If Chrome restores an older welcome page, save your work and reload the tab. Look for **Guided investigation · Synthetic case**.
