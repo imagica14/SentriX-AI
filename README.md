@@ -40,6 +40,8 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 
 **Available now — [Desktop R7](https://github.com/imagica14/SentriX-AI/releases/tag/desktop-2026.12.31-r7).** Install it locally without an account. R7 separates the guided sign-in case from trained network detection on the welcome screen. It keeps R6’s models, upload limits and retry protections. Desktop testing covered Apple Silicon macOS, Windows x64 and Ubuntu x64. R6 passed 98 local regression tests. R7 adds keyboard and reduced-motion checks at desktop and mobile widths. These checks cover software behavior. Detector accuracy on independent traffic remains unverified.
 
+**In review · Desktop dashboard.** A private preview adds a rotating globe with a pause control and a **Needs review** queue for open or investigating cases. The globe illustrates a synthetic sign-in sequence. In Chrome, keyboard navigation opened the highest-priority case and focused its evidence timeline. Before release, we still need to verify trained detection, local Qwen, uploads and PDF downloads in the integrated dashboard, including narrow screens, reduced motion and Windows and Ubuntu regression checks. The installer continues to ship R7.
+
 **Private prototype — local testing only.** Using synthetic cases and a local sign-in provider, we tested separate PostgreSQL workspaces, evidence-grounded analysis, saving selected findings and PDF export. We also checked access restrictions, session revocation and backup restoration. The desktop installer still runs entirely as an account-free workspace.
 
 **When can I use a hosted version?** There is no launch date yet. The next deployment would be restricted staging. A public beta depends on completing these checks.
