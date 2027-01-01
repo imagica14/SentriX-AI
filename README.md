@@ -42,6 +42,8 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 
 **In review · Desktop dashboard.** A private preview adds a rotating globe with a pause control and a **Needs review** queue for open or investigating cases. The globe illustrates a synthetic sign-in sequence. In Chrome, keyboard navigation opened the highest-priority case and focused its evidence timeline. Before release, we still need to verify trained detection, local Qwen, uploads and PDF downloads in the integrated dashboard, including narrow screens, reduced motion and Windows and Ubuntu regression checks. The installer continues to ship R7.
 
+**Linux component check (synthetic case).** A separate local API test produced a Qwen follow-up with an evidence citation and exported a PDF. Full application acceptance still requires offline privacy verification, browser tests and trained batch scoring.
+
 **Larger flow files (in development).** The R7 browser still limits uploads to 8 MiB and 2,000 rows. In private testing, the desktop CSV reader sent 10,000 synthetic rows (9,361,071 bytes) to a local server in batches of up to 128 and cancelled after validation. Retry and scoring controls passed with a test scorer. Chrome, trained-model scoring and cross-platform acceptance are still pending for this workflow.
 
 **Private prototype — local testing only.** Using synthetic cases and a local sign-in provider, we tested separate PostgreSQL workspaces, evidence-grounded analysis, saving selected findings and PDF export. We also checked access restrictions, session revocation and backup restoration. The desktop installer still runs entirely as an account-free workspace.
