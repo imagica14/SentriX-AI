@@ -46,11 +46,20 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 
 **Larger flow files (in development).** The R7 browser still limits uploads to 8 MiB and 2,000 rows. In private testing, the desktop CSV reader sent 10,000 synthetic rows (9,361,071 bytes) to a local server in batches of up to 128 and cancelled after validation. Retry and scoring controls passed with a test scorer. Chrome, trained-model scoring and cross-platform acceptance are still pending for this workflow.
 
-**Private prototype — local testing only.** Using synthetic cases and a local sign-in provider, we tested separate PostgreSQL workspaces, evidence-grounded analysis, saving selected findings and PDF export. We also checked access restrictions, session revocation and backup restoration. The desktop installer still runs entirely as an account-free workspace.
+**Hosted prototype · no hosted release.** The updated SOC dashboard passed local browser checks at desktop and mobile widths. With synthetic cases and a test sign-in provider, we verified separate PostgreSQL workspaces, access restrictions, evidence-based analysis, selected findings and PDF export.
+
+**Large CSV test.** The hosted prototype completed a 32 MiB upload with all 10,000 rows using a synthetic scorer. Scheduled cleanup removed expired batch results and kept the findings an analyst explicitly saved. This checks the import workflow only. Trained-model accuracy and throughput remain unverified. R7’s desktop limits still apply.
+
+**Linux container checks.** A dependency-only test image passed CI. The full application image failed during packaging. We corrected the package path locally and passed local smoke tests. The corrected Linux image still needs a successful build and security scan.
 
 **Local reliability checks · R7 unchanged.** In synthetic tests, signing out stopped a pending sign-in from reopening a session. After removing the source database, we restored an older backup twice and used a separate test record to reapply deletions and access revocations. This keeps restored records out of service. It does not erase historical backup copies. Readiness checks also caught three database access or configuration failures and recovered when each change was reversed.
 
-Before hosted use, we still need durable independent recovery records, a registered identity provider, verified alert delivery and deployment rollback. The candidate sets a runtime telemetry opt-out before initialization. Network behavior still needs independent verification.
+**Required before hosted release**
+- Pass full-image security and resource checks. Verify detector privacy, trained scoring and independent detection quality.
+- Test a registered identity provider and workspace isolation in restricted staging.
+- Verify scheduled retention, independent recovery records, alert delivery and rollback in staging.
+
+**Optional for initial release** · Larger hosted imports can stay disabled until trained batch processing passes acceptance. The [account-free desktop app](docs/desktop.md) remains available today.
 
 **Local deployment checks.** Disposable PostgreSQL 16.16 tests verified tenant isolation, rollback after a failed cleanup and safe repeat cleanup with synthetic records. Offline configuration tests rejected 12 unsafe changes. The private container still needs an image scan and live resource-limit verification before staging.
 
