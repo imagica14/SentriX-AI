@@ -48,6 +48,8 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 
 **Private prototype — local testing only.** Using synthetic cases and a local sign-in provider, we tested separate PostgreSQL workspaces, evidence-grounded analysis, saving selected findings and PDF export. We also checked access restrictions, session revocation and backup restoration. The desktop installer still runs entirely as an account-free workspace.
 
+**Local deployment checks.** Disposable PostgreSQL 16.16 tests verified tenant isolation, rollback after a failed cleanup and safe repeat cleanup with synthetic records. Offline configuration tests rejected 12 unsafe changes. The private container still needs an image scan and live resource-limit verification before staging.
+
 **When can I use a hosted version?** There is no launch date yet. The next deployment would be restricted staging. A public beta depends on completing these checks.
 
 - [ ] Build and scan the Linux container and verify enforced CPU, memory and process limits.
