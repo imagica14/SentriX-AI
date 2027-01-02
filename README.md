@@ -48,6 +48,10 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 
 **Private prototype — local testing only.** Using synthetic cases and a local sign-in provider, we tested separate PostgreSQL workspaces, evidence-grounded analysis, saving selected findings and PDF export. We also checked access restrictions, session revocation and backup restoration. The desktop installer still runs entirely as an account-free workspace.
 
+**Local reliability checks · R7 unchanged.** In synthetic tests, signing out stopped a pending sign-in from reopening a session. After removing the source database, we restored an older backup twice and used a separate test record to reapply deletions and access revocations. This keeps restored records out of service. It does not erase historical backup copies. Readiness checks also caught three database access or configuration failures and recovered when each change was reversed.
+
+Before hosted use, we still need durable independent recovery records, a registered identity provider, verified alert delivery and deployment rollback. The candidate sets a runtime telemetry opt-out before initialization. Network behavior still needs independent verification.
+
 **Local deployment checks.** Disposable PostgreSQL 16.16 tests verified tenant isolation, rollback after a failed cleanup and safe repeat cleanup with synthetic records. Offline configuration tests rejected 12 unsafe changes. The private container still needs an image scan and live resource-limit verification before staging.
 
 **When can I use a hosted version?** There is no launch date yet. The next deployment would be restricted staging. A public beta depends on completing these checks.
