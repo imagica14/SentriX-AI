@@ -50,12 +50,12 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 
 **Large CSV test.** The hosted prototype completed a 32 MiB upload with all 10,000 rows using a synthetic scorer. Scheduled cleanup removed expired batch results and kept the findings an analyst explicitly saved. This checks the import workflow only. Trained-model accuracy and throughput remain unverified. R7’s desktop limits still apply.
 
-**Linux container checks.** A dependency-only test image passed CI. The full application image failed during packaging. We corrected the package path locally and passed local smoke tests. The corrected Linux image still needs a successful build and security scan.
+**Linux container checks.** After a packaging fix, the hosted application image passed CI as a non-root user with network isolation, a read-only filesystem and resource limits. Synthetic checks covered the console, input schema, health responses and PDF export. CI generated a software bill of materials. Trivy reported no vulnerabilities or secrets at scan time. The run excluded native detector initialization and model weights. Desktop R7 remains the latest release.
 
 **Local reliability checks · R7 unchanged.** In synthetic tests, signing out stopped a pending sign-in from reopening a session. After removing the source database, we restored an older backup twice and used a separate test record to reapply deletions and access revocations. This keeps restored records out of service. It does not erase historical backup copies. Readiness checks also caught three database access or configuration failures and recovered when each change was reversed.
 
 **Required before hosted release**
-- Pass full-image security and resource checks. Verify detector privacy, trained scoring and independent detection quality.
+- Repeat image checks with final release assets. Verify detector privacy, trained scoring and independent detection quality.
 - Test a registered identity provider and workspace isolation in restricted staging.
 - Verify scheduled retention, independent recovery records, alert delivery and rollback in staging.
 
