@@ -40,13 +40,17 @@ Allow several minutes for the first download. Keep the terminal open. The dashbo
 
 **Available now — [Desktop R7](https://github.com/imagica14/SentriX-AI/releases/tag/desktop-2026.12.31-r7).** Install it locally without an account. R7 separates the guided sign-in case from trained network detection on the welcome screen. It keeps R6’s models, upload limits and retry protections. Desktop testing covered Apple Silicon macOS, Windows x64 and Ubuntu x64. R6 passed 98 local regression tests. R7 adds keyboard and reduced-motion checks at desktop and mobile widths. These checks cover software behavior. Detector accuracy on independent traffic remains unverified.
 
-**In review · Desktop dashboard.** A private preview adds a rotating globe with a pause control and a **Needs review** queue for open or investigating cases. The globe illustrates a synthetic sign-in sequence. In Chrome, keyboard navigation opened the highest-priority case and focused its evidence timeline. Before release, we still need to verify trained detection, local Qwen, uploads and PDF downloads in the integrated dashboard, including narrow screens, reduced motion and Windows and Ubuntu regression checks. The installer continues to ship R7.
+**Desktop preview.** Chrome tests covered keyboard navigation from the Needs review queue to the evidence timeline, pausing the globe, reduced motion at mobile width and PDF downloads. A separate local Qwen test checked a follow-up against cited case evidence.
+
+**Installer checks.** On Apple Silicon, the candidate verified the installed package versions and dashboard, detector and Copilot files. A clean source archive caught changes to each dashboard asset and a duplicate manifest entry. The next release still requires runtime privacy checks and fresh installs with trained detection and browser launch on macOS, Windows and Ubuntu.
 
 **Linux component check (synthetic case).** A separate local API test produced a Qwen follow-up with an evidence citation and exported a PDF. Full application acceptance still requires offline privacy verification, browser tests and trained batch scoring.
 
-**Larger flow files (in development).** The R7 browser still limits uploads to 8 MiB and 2,000 rows. In private testing, the desktop CSV reader sent 10,000 synthetic rows (9,361,071 bytes) to a local server in batches of up to 128 and cancelled after validation. Retry and scoring controls passed with a test scorer. Chrome, trained-model scoring and cross-platform acceptance are still pending for this workflow.
+**Larger desktop uploads.** R7 still accepts up to 8 MiB and 2,000 rows. In the private preview, Chrome completed 10,000 synthetic CSV rows (9,361,070 bytes) in batches of up to 128 at mobile width. Smaller files exercised validation, cancellation and retry. A test scorer supplied the results. Trained batch performance remains unverified.
 
-**Hosted prototype · no hosted release.** The updated SOC dashboard passed local browser checks at desktop and mobile widths. With synthetic cases and a test sign-in provider, we verified separate PostgreSQL workspaces, access restrictions, evidence-based analysis, selected findings and PDF export.
+**Hosted prototype · no hosted release.** Local desktop and mobile browser checks covered the dashboard with synthetic cases. Tests exercised separate PostgreSQL workspaces, evidence review, saved findings and PDFs.
+
+**Sign-in checks.** With disposable certificates and a simulated identity provider, the gateway accepted one mapped identity and rejected six invalid identities, including incorrect tenant and issuer. Replayed callbacks failed. A registered Microsoft Entra sign-in and browser-trusted HTTPS callback remain unverified.
 
 **Large CSV test.** The hosted prototype completed a 32 MiB upload with all 10,000 rows using a synthetic scorer. Scheduled cleanup removed expired batch results and kept the findings an analyst explicitly saved. This checks the import workflow only. Trained-model accuracy and throughput remain unverified. R7’s desktop limits still apply.
 
